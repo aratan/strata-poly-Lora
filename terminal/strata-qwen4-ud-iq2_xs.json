@@ -23,6 +23,8 @@
     "/home/victor/Documents/PolyStrata-data/loras/Qwen4-35B-A3B-Cyber-LoRA.gguf",
     "--lora",
     "/home/victor/Documents/PolyStrata-data/loras/qwen4_stem_rft_v4.gguf",
+    "--lora",
+    "/home/victor/Documents/PolyStrata-data/loras/langlock/gguf/qwen4-langlock-global.gguf",
     "--loop-adapter",
     "/home/victor/Documents/PolyStrata-data/loras/looped-qwen4-35b-a3b/ckpt_best_alesha_v3.safetensors",
     "--loop-passes",
