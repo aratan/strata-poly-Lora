@@ -251,6 +251,8 @@ protected:
     size_t direct_file_bytes() const override { return (ple_direct_ ? ple_table_bytes_ : 0) + gg_shadowed_ple_bytes_; }
     size_t extra_file_bytes() const override { return ple_gg_bytes_; }
     bool moe_sum_later(int n) const override {
+        // Routed-expert LoRA adds its delta to fo_ after moe_card()'s sum; a deferred combined sum would drop it.
+        if (lora_ && lora_->exps_tensors > 0) return false;
 #if defined(STRATA_GPU_METAL)
         return q4_metal_fused_epilogue_enabled() && opt_.metal_optimize && all_layers_moe_combine_ok_ &&
                whole_rec_ && !bell_ && all_cached() && !opt_.dump && !basinkv_on() &&

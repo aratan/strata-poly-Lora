@@ -3,8 +3,8 @@
 // An adapter GGUF (general.type = adapter, adapter.type = lora) holds, for each layer and target weight,
 // two F16 (or F32) tensors blk.N.<target>.weight.lora_a [n_in, rank] and .lora_b [rank, n_out].  The product of a
 // lin() call gets the delta scale * B (A x) added, with scale = adapter.lora.alpha / rank * the user's factor.
-// Phase 1: dense targets (ssm_out, attn_output, ffn_down_shexp).  The routed experts' ffn_down_exps tensors are
-// read past and reported, not applied yet.
+// Dense targets: ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v.  Routed experts: ffn_down_exps, whose tensors add a third
+// dimension (the expert): lora_a [n_in, rank, n_expert] and lora_b [rank, n_out, n_expert], applied inside the MoE.
 #pragma once
 
 #include "strata/artifact/gguf_reader.hpp"
@@ -28,12 +28,22 @@ struct LoraSlotWeights {
     std::vector<float> b;   ///< [n_out][rank], file order (r + o * rank)
 };
 
+/// One adapter's routed-expert delta for ffn_down_exps: per expert e, A_e [rank][n_in] and B_e [n_out][rank].
+struct LoraExpsWeights {
+    int n_in = 0, n_out = 0, rank = 0, n_expert = 0;
+    float scale = 1.0f;
+    std::vector<float> a;   ///< [n_expert][rank][n_in], file order (i + r * n_in + e * n_in * rank)
+    std::vector<float> b;   ///< [n_expert][n_out][rank], file order (r + o * rank + e * n_out * rank)
+};
+
 struct LoraSet {
-    enum Slot { kSsmOut = 0, kAttnOut = 1, kFfnDownShexp = 2, kSlots = 3 };
+    enum Slot { kSsmOut = 0, kAttnOut = 1, kFfnDownShexp = 2, kAttnQ = 3, kAttnK = 4, kAttnV = 5, kSlots = 6 };
     /// layers[il][slot]: the deltas that apply to that layer's target (several adapters stack).
     std::vector<std::array<std::vector<LoraSlotWeights>, kSlots>> layers;
-    int tensors = 0;        ///< target pairs applied (A and B both present)
-    int exps_skipped = 0;   ///< ffn_down_exps pairs left for phase 2
+    /// layers_exps[il]: routed-expert deltas for that layer (several adapters stack).
+    std::vector<std::vector<LoraExpsWeights>> layers_exps;
+    int tensors = 0;        ///< dense target pairs applied (A and B both present)
+    int exps_tensors = 0;   ///< routed-expert target pairs applied (A and B both present)
 
     static float half_to_float(uint16_t h) {
         const uint32_t s = (uint32_t) (h >> 15) << 31;
@@ -59,6 +69,28 @@ struct LoraSet {
         return f;
     }
 
+    /// Round-to-nearest F32 -> F16 (finite values; overflow saturates to infinity).
+    static uint16_t float_to_half(float f) {
+        uint32_t x;
+        std::memcpy(&x, &f, sizeof(x));
+        const uint16_t sign = (uint16_t) ((x >> 16) & 0x8000u);
+        const uint32_t exp = (x >> 23) & 0xffu;
+        uint32_t man = x & 0x7fffffu;
+        if (exp == 0xffu) return (uint16_t) (sign | 0x7c00u | (man ? 0x200u : 0u));
+        const int e = (int) exp - 127 + 15;
+        if (e >= 31) return (uint16_t) (sign | 0x7c00u);
+        if (e <= 0) {
+            if (e < -10) return sign;
+            man |= 0x800000u;
+            const int shift = 14 - e;
+            const uint32_t m = (man + (1u << (shift - 1))) >> shift;
+            return (uint16_t) (sign | m);
+        }
+        const uint32_t m = (man + 0x1000u) >> 13;
+        if (m >= 0x400u) return (uint16_t) (sign | ((uint32_t) (e + 1) << 10));
+        return (uint16_t) (sign | ((uint32_t) e << 10) | m);
+    }
+
     static void to_float(const uint8_t* src, uint64_t n, uint32_t type, const std::string& name, float* dst) {
         if (type == 0) {   // F32
             std::memcpy(dst, src, (size_t) n * sizeof(float));
@@ -81,8 +113,8 @@ struct LoraSet {
             }
             return;
         }
-        throw std::runtime_error(name + ": unsupported LoRA tensor type " + std::to_string(type) + " (" +
-                                 ggml_type_name(type) + "); expected F16 or F32");
+        throw std::runtime_error(name + ": unsupported LoRA tensor type " + std::to_string(type) +
+                                 "; expected F16 or F32");
     }
 
     static int slot_of(const std::string& target, bool& is_exps) {
@@ -90,6 +122,9 @@ struct LoraSet {
         if (target == "ssm_out") return kSsmOut;
         if (target == "attn_output") return kAttnOut;
         if (target == "ffn_down_shexp") return kFfnDownShexp;
+        if (target == "attn_q") return kAttnQ;
+        if (target == "attn_k") return kAttnK;
+        if (target == "attn_v") return kAttnV;
         if (target == "ffn_down_exps") {
             is_exps = true;
             return -1;
@@ -103,6 +138,7 @@ struct LoraSet {
         LoraSet set;
         if (n_layer <= 0) throw std::runtime_error("--lora: model layer count is not known");
         set.layers.resize((size_t) n_layer);
+        set.layers_exps.resize((size_t) n_layer);
         for (const auto& [path, user_scale] : files) {
             strata::GgufFile f(path);
             const strata::MetaValue* arch = f.get("general.architecture");
@@ -120,7 +156,12 @@ struct LoraSet {
                 LoraSlotWeights w;
                 bool has_a = false, has_b = false;
             };
+            struct TmpExps {
+                LoraExpsWeights w;
+                bool has_a = false, has_b = false;
+            };
             std::vector<std::array<Tmp, kSlots>> tmp((size_t) n_layer);
+            std::vector<TmpExps> tmp_exps((size_t) n_layer);
             const uint64_t payload = f.file_size() >= f.data_start() ? f.file_size() - f.data_start() : 0;
 
             for (const strata::TensorInfo& t : f.tensors()) {
@@ -144,13 +185,9 @@ struct LoraSet {
                 const std::string target = base.substr(0, base.size() - 7);
                 bool is_exps = false;
                 const int slot = slot_of(target, is_exps);
-                if (is_exps) {
-                    if (is_a) ++set.exps_skipped;
-                    continue;
-                }
-                if (slot < 0)
+                if (!is_exps && slot < 0)
                     throw std::runtime_error(path + ": unsupported LoRA target '" + target + "' in '" + t.name +
-                                             "' (supported: ssm_out, attn_output, ffn_down_shexp)");
+                                             "' (supported: ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v, ffn_down_exps)");
                 if (il < 0 || il >= n_layer) continue;   // past the trunk (e.g. a draft block): not attached
 
                 const uint32_t etype = t.type;
@@ -161,6 +198,37 @@ struct LoraSet {
                 const uint64_t need = t.elements() * eb;
                 if (t.offset > payload || need > payload - t.offset)
                     throw std::runtime_error(path + ": " + t.name + " is truncated");
+                if (is_exps) {
+                    if (t.shape.size() != 3)
+                        throw std::runtime_error(t.name + ": expected a 3-D tensor ([n_in|rank, rank|n_out, n_expert]), "
+                                                 "got " + std::to_string(t.shape.size()) + " dims");
+                    TmpExps& q = tmp_exps[(size_t) il];
+                    const int d0 = (int) t.shape[0], d1 = (int) t.shape[1], d2 = (int) t.shape[2];
+                    if (d0 <= 0 || d1 <= 0 || d2 <= 0)
+                        throw std::runtime_error(t.name + ": bad ffn_down_exps LoRA shape");
+                    if (is_a) {
+                        if (q.has_a) throw std::runtime_error(t.name + ": duplicate lora_a");
+                        if (q.has_b && (q.w.rank != d1 || q.w.n_expert != d2))
+                            throw std::runtime_error(t.name + ": lora_a shape does not match lora_b");
+                        q.w.n_in = d0;
+                        q.w.rank = d1;
+                        q.w.n_expert = d2;
+                        q.w.a.resize((size_t) t.elements());
+                        to_float(f.tensor_data(t), t.elements(), etype, t.name, q.w.a.data());
+                        q.has_a = true;
+                    } else {
+                        if (q.has_b) throw std::runtime_error(t.name + ": duplicate lora_b");
+                        if (q.has_a && (q.w.rank != d0 || q.w.n_expert != d2))
+                            throw std::runtime_error(t.name + ": lora_b shape does not match lora_a");
+                        q.w.rank = d0;
+                        q.w.n_out = d1;
+                        q.w.n_expert = d2;
+                        q.w.b.resize((size_t) t.elements());
+                        to_float(f.tensor_data(t), t.elements(), etype, t.name, q.w.b.data());
+                        q.has_b = true;
+                    }
+                    continue;
+                }
                 if (t.shape.size() != 2)
                     throw std::runtime_error(t.name + ": expected a 2-D tensor, got " + std::to_string(t.shape.size()) +
                                              " dims");
@@ -202,6 +270,17 @@ struct LoraSet {
                     set.layers[(size_t) il][(size_t) s].push_back(std::move(q.w));
                     ++set.tensors;
                 }
+                TmpExps& ex = tmp_exps[(size_t) il];
+                if (!ex.has_a && !ex.has_b) continue;
+                if (!ex.has_a || !ex.has_b)
+                    throw std::runtime_error(path + ": layer " + std::to_string(il) +
+                                             ": ffn_down_exps LoRA has only one of lora_a / lora_b");
+                if (ex.w.n_in <= 0 || ex.w.n_out <= 0 || ex.w.rank <= 0 || ex.w.n_expert <= 0)
+                    throw std::runtime_error(path + ": layer " + std::to_string(il) + ": bad ffn_down_exps LoRA shape");
+                ex.w.scale = (float) (((alpha > 0.0 ? alpha : (double) ex.w.rank) / (double) ex.w.rank) *
+                                      (double) user_scale);
+                set.layers_exps[(size_t) il].push_back(std::move(ex.w));
+                ++set.exps_tensors;
             }
         }
         return set;

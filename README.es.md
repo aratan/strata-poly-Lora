@@ -316,9 +316,13 @@ strata-poly --model model.gguf --lora /ruta/al/adaptador.gguf[:escala]
 
 - `--lora RUTA[:ESCALA]` carga un LoRA GGUF en formato llama.cpp (repetible: varios adaptadores se apilan). La `escala`
   multiplica `alpha / rank` (por defecto 1.0).
-- La fase 1 aplica los destinos densos: `ssm_out`, `attn_output` y `ffn_down_shexp` (las capas que tenga el adaptador).
-  Los tensores `ffn_down_exps` de los expertos enrutados **todavía no se aplican**; el motor avisa de cuántos omite.
+- Aplica los destinos densos `ssm_out`, `attn_output`, `ffn_down_shexp`, `attn_q`, `attn_k` y `attn_v`, y los
+  expertos enrutados `ffn_down_exps` (expertos en GPU y enrutados a CPU). El delta denso funciona también en las rutas
+  fusionadas Q8_1, y las capas `attn_*` pueden usar `lin_pair` / `lin_mixed`. Un destino no soportado hace fallar la carga
+  con un mensaje.
 - El adaptador se carga al arrancar; para cambiarlo hay que reiniciar el motor. El camino por defecto (sin `--lora`) no cambia.
+- Límites: solo builds CUDA/HIP (Metal y SYCL rechazan `--lora`); rank de LoRA ≤ 256. En
+  capas con LoRA `ffn_down_exps` se desactiva la tarjeta de expertos (`ecard_`) de esa capa.
 - Para usarlo en el servidor de PolyStrata, añade a la lista `"args"` de tu JSON de modelo (carpeta `terminal`):
 
 ```json
@@ -327,7 +331,11 @@ strata-poly --model model.gguf --lora /ruta/al/adaptador.gguf[:escala]
 
 Probado con `Qwen4-35B-A3B-UD-IQ2_XS` y
 [sergiogmn/Qwen4-35B-A3B-Cyber-GGUF](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF)
-(`Qwen4-35B-A3B-Cyber-LoRA.gguf`): 56 matrices densas en 28 capas aplicadas, 28 pares `ffn_down_exps` omitidos.
+(`Qwen4-35B-A3B-Cyber-LoRA.gguf`): 56 matrices densas en 28 capas y 28 pares `ffn_down_exps` aplicados.
+También probado con [changgunbao/Qwen4-35B-A3B-STEM-LoRA](https://huggingface.co/changgunbao/Qwen4-35B-A3B-STEM-LoRA)
+(`qwen4_stem_rft_v4.gguf`): 12 matrices densas en atención `attn_q/k/v/output`, capas 11, 15 y 19.
+En una RTX 4060 el coste de generación es ~2% con el Cyber completo y ~1% con STEM
+(sin Draft 45,7 → 44,8 → 45,2 tok/s; MTP por defecto 46,7 → 45,9 → 48,0 tok/s, mediana de 3 ejecuciones).
 
 ## ¿Algo salió mal?
 
