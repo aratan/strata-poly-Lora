@@ -1,0 +1,43 @@
+{
+  "exe": "/home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly",
+  "args": [
+    "--model",
+    "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "--max-context",
+    "131072",
+    "--expert-profile",
+    "/home/victor/Documents/PolyStrata-data/packs/qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs/expert-profile.txt",
+    "--conversation-cache-mib",
+    "0",
+    "--kv",
+    "q8_0",
+    "--kv-block-cache",
+    "--ple-direct",
+    "--draft-vocab-file",
+    "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+    "--draft-head-q4"
+  ],
+  "cwd": "/home/victor/Documents/PolyStrata/terminal",
+  "tokenizer": "/home/victor/Documents/PolyStrata-data/packs/qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs/tokenizer",
+  "model_name": "swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs",
+  "display_name": "Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS",
+  "arch": "qwen4exp",
+  "log": "/home/victor/Documents/PolyStrata/terminal/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs.log",
+  "lib_dirs": [
+    "/opt/cuda/bin",
+    "/opt/cuda/lib64"
+  ],
+  "port": 8081,
+  "gpu": 0,
+  "gpus_asked": true,
+  "args_written": [
+    "--model",
+    "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+    "--max-context",
+    "32768",
+    "--expert-profile",
+    "/home/victor/Documents/PolyStrata-data/packs/qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs/expert-profile.txt",
+    "--conversation-cache-mib",
+    "auto"
+  ]
+}
