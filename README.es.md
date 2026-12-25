@@ -337,6 +337,26 @@ También probado con [changgunbao/Qwen4-35B-A3B-STEM-LoRA](https://huggingface.c
 En una RTX 4060 el coste de generación es ~2% con el Cyber completo y ~1% con STEM
 (sin Draft 45,7 → 44,8 → 45,2 tok/s; MTP por defecto 46,7 → 45,9 → 48,0 tok/s, mediana de 3 ejecuciones).
 
+### Sidecars Looped Qwen4 (añadido de este fork)
+
+El motor también ejecuta sidecars de recurrencia Looped-Qwen4-35B-A3B (núcleo `L12..L27`, mezcladores en
+`L15, 19, 23, 27`):
+
+```bash
+strata-poly --model model.gguf \
+  --loop-adapter /ruta/a/ckpt_best_alesha_v3.safetensors --loop-passes 3
+```
+
+- `--loop-adapter RUTA` acepta un directorio (`loop_adapter_mlx.safetensors` + `.json`) o un par de sidecar
+  (`sidecar.safetensors` + `sidecar.json`). Se soportan los bundles pre-plegados `mlx`/`sushi` y el checkpoint
+  canónico `alesha-v3` (`ckpt_best_alesha_v3.safetensors`, 46 tensores).
+- `--loop-passes N` (alias `--loop-depth N`) elige T (`1` = base stock, `2` o `3`); `--loopcd-hidden F` y
+  `--loopcd-ref first|prev` son opcionales. Se puede combinar con adaptadores `--lora`.
+- Probado con `Qwen4-35B-A3B-UD-IQ2_XS` en una RTX 4060 (MTP por defecto, 160 tokens generados): base 42,3 tok/s,
+  T=2 33,6 tok/s (−20%), T=3 28,9 tok/s (−32%), Cyber+T=3 25,5 tok/s, STEM+T=3 28,8 tok/s. En una muestra larga de
+  matemáticas, base, T=2 y T=3 dieron la misma derivada y tangente correctas (`f'(x)=6x-2`, `y=10x-11`); T=2/T=3
+  fueron algo más cortas (393/394 frente a 410 tokens), sin mejora clara de precisión en ese prompt.
+
 ## ¿Algo salió mal?
 
 - **Mi PC se congeló la primera vez que arrancó PolyStrata.** Es normal mientras carga el modelo. Espera y no cierres la

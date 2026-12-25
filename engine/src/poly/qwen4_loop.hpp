@@ -24,6 +24,7 @@ namespace strata::poly {
 struct Qwen4LoopConfig {
     std::string format;
     int num_passes = 3;
+    int trained_passes = 0;            ///< trained pass count (T_max); 0 = same as num_passes
     int core_start = 12;
     int core_end = 28;
     int hc_count = 4;
@@ -394,6 +395,7 @@ inline Qwen4LoopConfig load_qwen4_loop_config(const std::string& path) {
     Qwen4LoopConfig cfg;
     cfg.format = get_s("format", "");
     cfg.num_passes = get_i("num_passes", 3);
+    cfg.trained_passes = get_i("T_max", get_i("max_trained_passes", cfg.num_passes));
     cfg.core_start = get_i("core_start", 12);
     cfg.core_end = get_i("core_end", 28);
     cfg.hc_count = get_i("hc_count", 4);
@@ -621,10 +623,147 @@ inline Qwen4LoopHostWeights load_qwen4_loop_adapter(const std::string& path, int
         return dst;
     };
 
+    // Raw `alesha-v3` checkpoints store [rank, n_in] F32 matrices and per-pass gate tables
+    // (`g_state_base/pass/rem`, `g_mix_*`, `core_steps.<offset>.mixer.*`), folded here into the pre-folded layout.
+    const bool alesha = has("workspace_entry.entry_a") && has("workspace_entry.g_state_base");
+
+    // Reads [rows, cols] row-major as-is and converts to BF16 (no transpose).
+    auto read_bf16_direct = [&](const std::string& k, int64_t rows, int64_t cols) -> std::vector<uint16_t> {
+        auto it = entries.find(k);
+        if (it == entries.end()) throw std::runtime_error("missing required loop adapter tensor: " + k);
+        const StEntry& e = it->second;
+        if (rows <= 0 || cols <= 0 || rows > INT64_MAX / cols)
+            throw std::runtime_error("invalid matrix dimensions for tensor: " + k);
+        if (e.shape.size() != 2 || e.shape[0] != rows || e.shape[1] != cols)
+            throw std::runtime_error("tensor '" + k + "' shape mismatch: expected [" + std::to_string(rows) +
+                                     ", " + std::to_string(cols) + "]");
+        const int64_t ne = rows * cols;
+        std::vector<uint16_t> dst((size_t) ne);
+        if (e.dtype == "BF16") {
+            const auto raw = read_raw(e, (size_t) ne * 2, k);
+            std::memcpy(dst.data(), raw.data(), raw.size());
+        } else if (e.dtype == "F32") {
+            const auto raw = read_raw(e, (size_t) ne * 4, k);
+            const float* src = reinterpret_cast<const float*>(raw.data());
+            for (int64_t i = 0; i < ne; ++i) dst[(size_t) i] = f32_to_bf16_rne(src[i]);
+        } else if (e.dtype == "F16") {
+            const auto raw = read_raw(e, (size_t) ne * 2, k);
+            const uint16_t* src = reinterpret_cast<const uint16_t*>(raw.data());
+            for (int64_t i = 0; i < ne; ++i) dst[(size_t) i] = f32_to_bf16_rne(f16_to_f32_scalar(src[i]));
+        } else {
+            throw std::runtime_error("unsupported matrix dtype '" + e.dtype + "' for tensor: " + k);
+        }
+        return dst;
+    };
+
+    // Reads a [n_slots, hc_dim] gate table and returns its flat values plus the slot count.
+    auto read_gate_table = [&](const std::string& k, int64_t* n_slots) -> std::vector<float> {
+        auto it = entries.find(k);
+        if (it == entries.end()) throw std::runtime_error("missing required loop adapter tensor: " + k);
+        const StEntry& e = it->second;
+        if (e.shape.size() != 2 || e.shape[0] <= 0 || e.shape[1] != hc_dim)
+            throw std::runtime_error("tensor '" + k + "' shape mismatch: expected [slots, hc*D]");
+        if (n_slots) {
+            if (*n_slots == 0) *n_slots = e.shape[0];
+            else if (*n_slots != e.shape[0]) throw std::runtime_error("inconsistent gate slot count for: " + k);
+        }
+        return read_f32(k, e.shape[0] * hc_dim);
+    };
+
     if (out.cfg.num_passes <= 1) {
-        // T=1 stock control: still validate entry_a_t shape so a corrupt file fails loudly.
-        if (auto it = entries.find("workspace_entry.entry_a_t"); it != entries.end() && it->second.shape.size() == 2) {
+        // T=1 stock control: still validate the rank tensor shape so a corrupt file fails loudly.
+        if (alesha) {
+            if (auto it = entries.find("workspace_entry.entry_a"); it != entries.end() && it->second.shape.size() == 2) {
+                out.cfg.entry_rank = (int) it->second.shape[0];
+            }
+        } else if (auto it = entries.find("workspace_entry.entry_a_t"); it != entries.end() && it->second.shape.size() == 2) {
             out.cfg.entry_rank = (int) it->second.shape[1];
+        }
+        return out;
+    }
+
+    if (alesha) {
+        auto it = entries.find("workspace_entry.entry_a");
+        if (it == entries.end() || it->second.shape.size() != 2 || it->second.shape[1] != 2 * hc_dim)
+            throw std::runtime_error("missing or bad workspace_entry.entry_a (expected [rank, 2*hc*D])");
+        const int64_t er = it->second.shape[0];
+        if (er <= 0 || er > 65536) throw std::runtime_error("invalid workspace_entry rank");
+        out.cfg.entry_rank = (int) er;
+        out.entry_norm_s = read_f32("workspace_entry.norm_s.weight", hc_dim);
+        out.entry_norm_a = read_f32("workspace_entry.norm_a.weight", hc_dim);
+        out.entry_a_bf16 = read_bf16_direct("workspace_entry.entry_a", er, 2 * hc_dim);
+        out.entry_b_bf16 = read_bf16_direct("workspace_entry.entry_b", hc_dim, er);
+
+        out.mixers.resize(out.cfg.mixer_layers.size());
+        for (size_t mi = 0; mi < out.cfg.mixer_layers.size(); ++mi) {
+            const int lid = out.cfg.mixer_layers[mi];
+            const std::string pfx = "core_steps." + std::to_string(lid - out.cfg.core_start) + ".mixer.";
+            auto ai = entries.find(pfx + "mix_a");
+            if (ai == entries.end() || ai->second.shape.size() != 2 || ai->second.shape[1] != hc_dim)
+                throw std::runtime_error("missing or bad " + pfx + "mix_a (expected [rank, hc*D])");
+            const int64_t r64 = ai->second.shape[0];
+            if (r64 <= 0 || r64 > 65536) throw std::runtime_error("invalid mixer rank at layer " + std::to_string(lid));
+            const int r = (int) r64;
+            if (out.cfg.mixer_rank == 0) out.cfg.mixer_rank = r;
+            else if (out.cfg.mixer_rank != r)
+                throw std::runtime_error("inconsistent mixer ranks across layers");
+            auto& M = out.mixers[mi];
+            M.layer_id = lid;
+            M.norm = read_f32(pfx + "norm.weight", hc_dim);
+            M.mix_a_bf16 = read_bf16_direct(pfx + "mix_a", r, hc_dim);
+            M.mix_b_bf16 = read_bf16_direct(pfx + "mix_b", hc_dim, r);
+        }
+
+        int64_t n_slots = 0;
+        const auto gs_base = read_f32("workspace_entry.g_state_base", hc_dim);
+        const auto gm_base = read_f32("workspace_entry.g_mix_base", hc_dim);
+        const auto gs_pass = read_gate_table("workspace_entry.g_state_pass", &n_slots);
+        const auto gs_rem = read_gate_table("workspace_entry.g_state_rem", &n_slots);
+        const auto gm_pass = read_gate_table("workspace_entry.g_mix_pass", &n_slots);
+        const auto gm_rem = read_gate_table("workspace_entry.g_mix_rem", &n_slots);
+        struct MixerTables {
+            std::vector<float> g, g_pass, g_rem, dk, dk_pass, dk_rem;
+        };
+        std::vector<MixerTables> mt(out.cfg.mixer_layers.size());
+        for (size_t mi = 0; mi < out.cfg.mixer_layers.size(); ++mi) {
+            const int lid = out.cfg.mixer_layers[mi];
+            const std::string pfx = "core_steps." + std::to_string(lid - out.cfg.core_start) + ".mixer.";
+            mt[mi].g = read_f32(pfx + "gamma", hc_dim);
+            mt[mi].g_pass = read_gate_table(pfx + "gamma_pass", &n_slots);
+            mt[mi].g_rem = read_gate_table(pfx + "gamma_rem", &n_slots);
+            mt[mi].dk = read_f32(pfx + "delta_kappa", hc_dim);
+            mt[mi].dk_pass = read_gate_table(pfx + "dkappa_pass", &n_slots);
+            mt[mi].dk_rem = read_gate_table(pfx + "dkappa_rem", &n_slots);
+        }
+        const int trained = out.cfg.trained_passes > 0 ? out.cfg.trained_passes : out.cfg.num_passes;
+        const int max_slot = std::max(0, std::min((int) n_slots - 1, trained - 2));
+        auto clamp_slot = [&](int idx) { return std::max(0, std::min(idx, max_slot)); };
+        out.passes.resize((size_t) (out.cfg.num_passes - 1));
+        for (int p = 1; p < out.cfg.num_passes; ++p) {
+            auto& PG = out.passes[(size_t) (p - 1)];
+            const int pi = clamp_slot(p - 1), ri = clamp_slot(out.cfg.num_passes - 1 - p);
+            const size_t pio = (size_t) pi * (size_t) hc_dim, rio = (size_t) ri * (size_t) hc_dim;
+            PG.gs_tanh.resize((size_t) hc_dim);
+            PG.gm_eff.resize((size_t) hc_dim);
+            for (int64_t i = 0; i < hc_dim; ++i) {
+                const float gs = gs_base[(size_t) i] + gs_pass[pio + (size_t) i] + gs_rem[rio + (size_t) i];
+                const float gm = gm_base[(size_t) i] + gm_pass[pio + (size_t) i] + gm_rem[rio + (size_t) i];
+                PG.gs_tanh[(size_t) i] = std::tanh(gs);
+                PG.gm_eff[(size_t) i] = out.cfg.delta_rms_match ? std::tanh(gm) : gm;
+            }
+            PG.mixer_gates.resize(out.cfg.mixer_layers.size());
+            for (size_t mi = 0; mi < out.cfg.mixer_layers.size(); ++mi) {
+                auto& MG = PG.mixer_gates[mi];
+                MG.gamma_eff.resize((size_t) hc_dim);
+                MG.one_plus_dkappa_eff.resize((size_t) hc_dim);
+                for (int64_t i = 0; i < hc_dim; ++i) {
+                    const size_t ii = (size_t) i;
+                    const float g = mt[mi].g[ii] + mt[mi].g_pass[pio + ii] + mt[mi].g_rem[rio + ii];
+                    const float dk = mt[mi].dk[ii] + mt[mi].dk_pass[pio + ii] + mt[mi].dk_rem[rio + ii];
+                    MG.gamma_eff[ii] = out.cfg.delta_rms_match ? std::tanh(g) : g;
+                    MG.one_plus_dkappa_eff[ii] = 1.0f + (out.cfg.delta_rms_match ? std::tanh(dk) : dk);
+                }
+            }
         }
         return out;
     }
