@@ -1,0 +1,122 @@
+[
+  {
+    "variant": "baseline",
+    "mods": {},
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-ud-iq2_xs__baseline.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 6.5,
+    "summary": {
+      "label": "baseline",
+      "model": "qwen4-35b-a3b-ud-iq2_xs",
+      "short": {
+        "decode_tok_s_median": 95.1,
+        "decode_tok_s_all": [
+          95.1
+        ],
+        "prefill_tok_s_median": 727.3,
+        "prefill_tok_s_all": [
+          727.3
+        ],
+        "ttft_s_median": 0.4
+      },
+      "short_runs": [
+        {
+          "chunks": 64,
+          "completion_tokens": 64,
+          "prompt_tokens": 287,
+          "ttft_s": 0.395,
+          "total_s": 1.057,
+          "decode_tok_s": 95.1,
+          "prefill_tok_s": 727.3,
+          "server_timings": {
+            "prompt_per_second": 738.7,
+            "predicted_per_second": 96.4,
+            "predicted_n": 64,
+            "draft_n": 50,
+            "draft_n_accepted": 43
+          }
+        }
+      ],
+      "gpu_temp_max_c": 56.11,
+      "gpu_temp_avg_c": 50.3,
+      "gpu_vram_max_mib": 7687.0,
+      "gpu_power_max_w": 65.42
+    },
+    "log": []
+  },
+  {
+    "variant": "stage1",
+    "mods": {
+      "--kv-block-stage-above": "1"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-UD-IQ2_XS/Qwen4-35B-A3B-UD-IQ2_XS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "1",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-ud-iq2_xs__stage1.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 5.5,
+    "summary": {
+      "label": "stage1",
+      "model": "qwen4-35b-a3b-ud-iq2_xs",
+      "short": {
+        "decode_tok_s_median": 79.5,
+        "decode_tok_s_all": [
+          79.5
+        ],
+        "prefill_tok_s_median": 280.4,
+        "prefill_tok_s_all": [
+          280.4
+        ],
+        "ttft_s_median": 1.02
+      },
+      "short_runs": [
+        {
+          "chunks": 64,
+          "completion_tokens": 64,
+          "prompt_tokens": 287,
+          "ttft_s": 1.023,
+          "total_s": 1.816,
+          "decode_tok_s": 79.5,
+          "prefill_tok_s": 280.4,
+          "server_timings": {
+            "prompt_per_second": 288.5,
+            "predicted_per_second": 80.7,
+            "predicted_n": 64,
+            "draft_n": 49,
+            "draft_n_accepted": 41
+          }
+        }
+      ],
+      "gpu_temp_max_c": 57.61,
+      "gpu_temp_avg_c": 50.2,
+      "gpu_vram_max_mib": 7704.0,
+      "gpu_power_max_w": 62.99
+    },
+    "log": []
+  }
+]

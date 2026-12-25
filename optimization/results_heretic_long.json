@@ -1,0 +1,745 @@
+[
+  {
+    "variant": "baseline_long",
+    "mods": {},
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__baseline_long.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 17.5,
+    "summary": {
+      "label": "baseline_long",
+      "model": "swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs",
+      "short": {
+        "decode_tok_s_median": 82.9,
+        "decode_tok_s_all": [
+          72.7,
+          93.1
+        ],
+        "prefill_tok_s_median": 509.4,
+        "prefill_tok_s_all": [
+          298.4,
+          720.4
+        ],
+        "ttft_s_median": 0.68
+      },
+      "short_runs": [
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.962,
+          "total_s": 4.471,
+          "decode_tok_s": 72.7,
+          "prefill_tok_s": 298.4,
+          "server_timings": {
+            "prompt_per_second": 300.4,
+            "predicted_per_second": 72.9,
+            "predicted_n": 256,
+            "draft_n": 183,
+            "draft_n_accepted": 119
+          }
+        },
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.398,
+          "total_s": 3.137,
+          "decode_tok_s": 93.1,
+          "prefill_tok_s": 720.4,
+          "server_timings": {
+            "prompt_per_second": 729.9,
+            "predicted_per_second": 93.4,
+            "predicted_n": 256,
+            "draft_n": 197,
+            "draft_n_accepted": 134
+          }
+        }
+      ],
+      "gpu_temp_max_c": 78.14,
+      "gpu_temp_avg_c": 70.1,
+      "gpu_vram_max_mib": 7745.0,
+      "gpu_power_max_w": 87.48,
+      "long": {
+        "decode_tok_s_median": 90.6,
+        "decode_tok_s_all": [
+          84.3,
+          96.9
+        ],
+        "prefill_tok_s_median": 1458.2,
+        "prefill_tok_s_all": [
+          1469.3,
+          1447.2
+        ],
+        "ttft_s_median": 3.86
+      },
+      "long_runs": [
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.827,
+          "total_s": 5.334,
+          "decode_tok_s": 84.3,
+          "prefill_tok_s": 1469.3,
+          "server_timings": {
+            "prompt_per_second": 1491.2,
+            "predicted_per_second": 84.8,
+            "predicted_n": 128,
+            "draft_n": 110,
+            "draft_n_accepted": 78
+          }
+        },
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.885,
+          "total_s": 5.197,
+          "decode_tok_s": 96.9,
+          "prefill_tok_s": 1447.2,
+          "server_timings": {
+            "prompt_per_second": 1481.8,
+            "predicted_per_second": 97.2,
+            "predicted_n": 128,
+            "draft_n": 91,
+            "draft_n_accepted": 80
+          }
+        }
+      ],
+      "long_prompt_tokens": 5623
+    },
+    "log": [
+      "strata-poly: Qwen4 KV resident: 131072 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 592 MiB",
+      "strata-poly: the 7498 experts outside VRAM in 8.6 GiB of pinned memory in 1.5 s",
+      "strata-poly: a token's experts the card lacks: 104.7 MiB by the profile, 66.21 ms at 1.7 GB/s; routed on the host, 40 round trips of 25 us, 1.00 ms: routed on the host",
+      "strata-poly: loaded in 16.0 s; 3991 of 10496 routed experts in VRAM (4.3 GiB), 17 CPU threads",
+      "strata-poly: conversation cache sized from the free RAM: 5376 MiB for up to 4 parked conversations (--conversation-cache-mib N sets it, 0 turns it off)",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.48)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 1059 ms (272.9 tok/s), 128 generated in 2072 ms (61.8 tok/s), drafts accepted 73 of 108",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 608 ms (475.1 tok/s), 128 generated in 2669 ms (48.0 tok/s), drafts accepted 67 of 89",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 955 ms (300.4 tok/s), 256 generated in 3510 ms (72.9 tok/s), drafts accepted 119 of 183",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 393 ms (729.9 tok/s), 256 generated in 2740 ms (93.4 tok/s), drafts accepted 134 of 197",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (46 ms): 0.00 GiB given back, the expert cache 3553 -> 3553 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3771 ms (1491.2 tok/s), 128 generated in 1509 ms (84.8 tok/s), drafts accepted 78 of 110",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (34 ms): 0.00 GiB given back, the expert cache 3556 -> 3556 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3795 ms (1481.8 tok/s), 128 generated in 1317 ms (97.2 tok/s), drafts accepted 80 of 91"
+    ]
+  },
+  {
+    "variant": "ple_latin_long",
+    "mods": {
+      "--ple-direct": "",
+      "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__ple_latin_long.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 10.0,
+    "summary": {
+      "label": "ple_latin_long",
+      "model": "swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs",
+      "short": {
+        "decode_tok_s_median": 103.1,
+        "decode_tok_s_all": [
+          100.0,
+          106.2
+        ],
+        "prefill_tok_s_median": 602.8,
+        "prefill_tok_s_all": [
+          629.5,
+          576.1
+        ],
+        "ttft_s_median": 0.48
+      },
+      "short_runs": [
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.456,
+          "total_s": 3.007,
+          "decode_tok_s": 100.0,
+          "prefill_tok_s": 629.5,
+          "server_timings": {
+            "prompt_per_second": 638.1,
+            "predicted_per_second": 100.3,
+            "predicted_n": 256,
+            "draft_n": 194,
+            "draft_n_accepted": 132
+          }
+        },
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.498,
+          "total_s": 2.899,
+          "decode_tok_s": 106.2,
+          "prefill_tok_s": 576.1,
+          "server_timings": {
+            "prompt_per_second": 602.8,
+            "predicted_per_second": 105.9,
+            "predicted_n": 256,
+            "draft_n": 205,
+            "draft_n_accepted": 139
+          }
+        }
+      ],
+      "gpu_temp_max_c": 79.75,
+      "gpu_temp_avg_c": 73.6,
+      "gpu_vram_max_mib": 7785.0,
+      "gpu_power_max_w": 89.05,
+      "long": {
+        "decode_tok_s_median": 106.7,
+        "decode_tok_s_all": [
+          104.3,
+          109.1
+        ],
+        "prefill_tok_s_median": 1374.5,
+        "prefill_tok_s_all": [
+          1448.2,
+          1300.7
+        ],
+        "ttft_s_median": 4.1
+      },
+      "long_runs": [
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.883,
+          "total_s": 5.1,
+          "decode_tok_s": 104.3,
+          "prefill_tok_s": 1448.2,
+          "server_timings": {
+            "prompt_per_second": 1472.6,
+            "predicted_per_second": 104.7,
+            "predicted_n": 128,
+            "draft_n": 98,
+            "draft_n_accepted": 76
+          }
+        },
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 4.323,
+          "total_s": 5.487,
+          "decode_tok_s": 109.1,
+          "prefill_tok_s": 1300.7,
+          "server_timings": {
+            "prompt_per_second": 1449.8,
+            "predicted_per_second": 109.8,
+            "predicted_n": 128,
+            "draft_n": 101,
+            "draft_n_accepted": 79
+          }
+        }
+      ],
+      "long_prompt_tokens": 5623
+    },
+    "log": [
+      "[strata] 2026-12-17 23:52:39 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --max-context 131072 --conversation-cache-mib auto --kv q8_0 --kv-block-cache --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --expert-profile /home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__ple_latin_long.expert-profile.txt",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 131072 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 7311 experts outside VRAM in 8.4 GiB of pinned memory in 0.7 s",
+      "strata-poly: a token's experts the card lacks: 98.2 MiB by the profile, 31.01 ms at 3.3 GB/s; routed on the host, 40 round trips of 20 us, 0.80 ms: routed on the host",
+      "strata-poly: loaded in 8.5 s; 4177 of 10496 routed experts in VRAM (4.5 GiB), 17 CPU threads",
+      "strata-poly: conversation cache sized from the free RAM: 5376 MiB for up to 4 parked conversations (--conversation-cache-mib N sets it, 0 turns it off)",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.47)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 920 ms (314.2 tok/s), 128 generated in 1609 ms (79.5 tok/s), drafts accepted 78 of 108",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 465 ms (621.0 tok/s), 128 generated in 1284 ms (99.7 tok/s), drafts accepted 71 of 101",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 450 ms (638.1 tok/s), 256 generated in 2553 ms (100.3 tok/s), drafts accepted 132 of 194",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 476 ms (602.8 tok/s), 256 generated in 2419 ms (105.9 tok/s), drafts accepted 139 of 205",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (50 ms): 0.00 GiB given back, the expert cache 3886 -> 3886 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3818 ms (1472.6 tok/s), 128 generated in 1223 ms (104.7 tok/s), drafts accepted 76 of 98",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (38 ms): 0.00 GiB given back, the expert cache 3885 -> 3885 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3878 ms (1449.8 tok/s), 128 generated in 1166 ms (109.8 tok/s), drafts accepted 79 of 101"
+    ]
+  },
+  {
+    "variant": "ple_latin_headq4_long",
+    "mods": {
+      "--ple-direct": "",
+      "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--draft-head-q4": ""
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--draft-head-q4",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__ple_latin_headq4_long.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 5.0,
+    "summary": {
+      "label": "ple_latin_headq4_long",
+      "model": "swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs",
+      "short": {
+        "decode_tok_s_median": 104.3,
+        "decode_tok_s_all": [
+          104.0,
+          104.7
+        ],
+        "prefill_tok_s_median": 590.8,
+        "prefill_tok_s_all": [
+          570.8,
+          610.9
+        ],
+        "ttft_s_median": 0.49
+      },
+      "short_runs": [
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.503,
+          "total_s": 2.956,
+          "decode_tok_s": 104.0,
+          "prefill_tok_s": 570.8,
+          "server_timings": {
+            "prompt_per_second": 577.6,
+            "predicted_per_second": 104.2,
+            "predicted_n": 256,
+            "draft_n": 200,
+            "draft_n_accepted": 135
+          }
+        },
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.47,
+          "total_s": 2.905,
+          "decode_tok_s": 104.7,
+          "prefill_tok_s": 610.9,
+          "server_timings": {
+            "prompt_per_second": 618.1,
+            "predicted_per_second": 105.1,
+            "predicted_n": 256,
+            "draft_n": 194,
+            "draft_n_accepted": 133
+          }
+        }
+      ],
+      "gpu_temp_max_c": 83.08,
+      "gpu_temp_avg_c": 76.8,
+      "gpu_vram_max_mib": 7776.0,
+      "gpu_power_max_w": 92.89,
+      "long": {
+        "decode_tok_s_median": 106.8,
+        "decode_tok_s_all": [
+          107.4,
+          106.2
+        ],
+        "prefill_tok_s_median": 1445.5,
+        "prefill_tok_s_all": [
+          1446.4,
+          1444.6
+        ],
+        "ttft_s_median": 3.89
+      },
+      "long_runs": [
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.888,
+          "total_s": 5.07,
+          "decode_tok_s": 107.4,
+          "prefill_tok_s": 1446.4,
+          "server_timings": {
+            "prompt_per_second": 1466.5,
+            "predicted_per_second": 108.2,
+            "predicted_n": 128,
+            "draft_n": 95,
+            "draft_n_accepted": 77
+          }
+        },
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.892,
+          "total_s": 5.088,
+          "decode_tok_s": 106.2,
+          "prefill_tok_s": 1444.6,
+          "server_timings": {
+            "prompt_per_second": 1477.5,
+            "predicted_per_second": 106.5,
+            "predicted_n": 128,
+            "draft_n": 112,
+            "draft_n_accepted": 77
+          }
+        }
+      ],
+      "long_prompt_tokens": 5623
+    },
+    "log": [
+      "[strata] 2026-12-17 23:53:12 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --max-context 131072 --conversation-cache-mib auto --kv q8_0 --kv-block-cache --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --draft-head-q4 --expert-profile /home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__ple_latin_headq4_long.expert-profile.txt",
+      "strata-poly: qwen4: MTP Q4_0 draft head (62102/248320 rows, curated vocab, 68.2 MiB vs 99.5 MiB native; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 131072 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 7375 experts outside VRAM in 8.4 GiB of pinned memory in 0.6 s",
+      "strata-poly: a token's experts the card lacks: 100.4 MiB by the profile, 8.43 ms at 12.5 GB/s; routed on the host, 40 round trips of 10 us, 0.40 ms: routed on the host",
+      "strata-poly: loaded in 3.3 s; 4112 of 10496 routed experts in VRAM (4.4 GiB), 17 CPU threads",
+      "strata-poly: conversation cache sized from the free RAM: 5376 MiB for up to 4 parked conversations (--conversation-cache-mib N sets it, 0 turns it off)",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.47)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 936 ms (308.7 tok/s), 128 generated in 1406 ms (91.0 tok/s), drafts accepted 76 of 97",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 465 ms (621.6 tok/s), 128 generated in 1136 ms (112.7 tok/s), drafts accepted 72 of 92",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 497 ms (577.5 tok/s), 256 generated in 2456 ms (104.2 tok/s), drafts accepted 135 of 200",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 464 ms (618.1 tok/s), 256 generated in 2437 ms (105.1 tok/s), drafts accepted 133 of 194",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (44 ms): 0.00 GiB given back, the expert cache 3830 -> 3830 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3834 ms (1466.5 tok/s), 128 generated in 1183 ms (108.2 tok/s), drafts accepted 77 of 95",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (35 ms): 0.00 GiB given back, the expert cache 3829 -> 3829 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3806 ms (1477.5 tok/s), 128 generated in 1201 ms (106.5 tok/s), drafts accepted 77 of 112"
+    ]
+  },
+  {
+    "variant": "ple_latin_block2048_long",
+    "mods": {
+      "--ple-direct": "",
+      "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv-block-cache": "2048"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv-block-cache",
+      "2048",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__ple_latin_block2048_long.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 6.0,
+    "summary": {
+      "label": "ple_latin_block2048_long",
+      "model": "swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs",
+      "short": {
+        "decode_tok_s_median": 106.9,
+        "decode_tok_s_all": [
+          103.6,
+          110.3
+        ],
+        "prefill_tok_s_median": 630.0,
+        "prefill_tok_s_all": [
+          634.4,
+          625.5
+        ],
+        "ttft_s_median": 0.46
+      },
+      "short_runs": [
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.452,
+          "total_s": 2.914,
+          "decode_tok_s": 103.6,
+          "prefill_tok_s": 634.4,
+          "server_timings": {
+            "prompt_per_second": 645.1,
+            "predicted_per_second": 103.9,
+            "predicted_n": 256,
+            "draft_n": 201,
+            "draft_n_accepted": 136
+          }
+        },
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.459,
+          "total_s": 2.77,
+          "decode_tok_s": 110.3,
+          "prefill_tok_s": 625.5,
+          "server_timings": {
+            "prompt_per_second": 634.7,
+            "predicted_per_second": 110.6,
+            "predicted_n": 256,
+            "draft_n": 196,
+            "draft_n_accepted": 144
+          }
+        }
+      ],
+      "gpu_temp_max_c": 82.93,
+      "gpu_temp_avg_c": 77.9,
+      "gpu_vram_max_mib": 7781.0,
+      "gpu_power_max_w": 100.86,
+      "long": {
+        "decode_tok_s_median": 99.1,
+        "decode_tok_s_all": [
+          93.4,
+          104.8
+        ],
+        "prefill_tok_s_median": 1441.2,
+        "prefill_tok_s_all": [
+          1469.6,
+          1412.7
+        ],
+        "ttft_s_median": 3.9
+      },
+      "long_runs": [
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.826,
+          "total_s": 5.186,
+          "decode_tok_s": 93.4,
+          "prefill_tok_s": 1469.6,
+          "server_timings": {
+            "prompt_per_second": 1485.1,
+            "predicted_per_second": 94.0,
+            "predicted_n": 128,
+            "draft_n": 126,
+            "draft_n_accepted": 77
+          }
+        },
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.98,
+          "total_s": 5.193,
+          "decode_tok_s": 104.8,
+          "prefill_tok_s": 1412.7,
+          "server_timings": {
+            "prompt_per_second": 1447.2,
+            "predicted_per_second": 105.5,
+            "predicted_n": 128,
+            "draft_n": 103,
+            "draft_n_accepted": 76
+          }
+        }
+      ],
+      "long_prompt_tokens": 5623
+    },
+    "log": [
+      "[strata] 2026-12-17 23:53:40 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf --max-context 131072 --conversation-cache-mib auto --kv q8_0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --kv-block-cache 2048 --expert-profile /home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__ple_latin_block2048_long.expert-profile.txt",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 131072 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 2048 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 7311 experts outside VRAM in 8.4 GiB of pinned memory in 0.7 s",
+      "strata-poly: a token's experts the card lacks: 98.2 MiB by the profile, 8.06 ms at 12.8 GB/s; routed on the host, 40 round trips of 12 us, 0.48 ms: routed on the host",
+      "strata-poly: loaded in 4.0 s; 4177 of 10496 routed experts in VRAM (4.5 GiB), 17 CPU threads",
+      "strata-poly: conversation cache sized from the free RAM: 5376 MiB for up to 4 parked conversations (--conversation-cache-mib N sets it, 0 turns it off)",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.47)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 1039 ms (278.2 tok/s), 128 generated in 1503 ms (85.1 tok/s), drafts accepted 74 of 108",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 450 ms (642.7 tok/s), 128 generated in 1251 ms (102.3 tok/s), drafts accepted 66 of 94",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 445 ms (645.1 tok/s), 256 generated in 2464 ms (103.9 tok/s), drafts accepted 136 of 201",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 452 ms (634.7 tok/s), 256 generated in 2314 ms (110.6 tok/s), drafts accepted 144 of 196",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (32 ms): 0.00 GiB given back, the expert cache 3999 -> 3999 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3786 ms (1485.1 tok/s), 128 generated in 1362 ms (94.0 tok/s), drafts accepted 77 of 126",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (31 ms): 0.00 GiB given back, the expert cache 3998 -> 3998 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3886 ms (1447.2 tok/s), 128 generated in 1213 ms (105.5 tok/s), drafts accepted 76 of 103"
+    ]
+  },
+  {
+    "variant": "baseline_long2",
+    "mods": {},
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/Documents/PolyStrata-data/models/qwen4-swift-heretic-iq3_xxs/Swift-Qwen4-35B-A3B-Uncensored-Heretic-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--conversation-cache-mib",
+      "auto",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata/optimization/tmp/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs__baseline_long2.expert-profile.txt"
+    ],
+    "ok": true,
+    "load_s": 3.5,
+    "summary": {
+      "label": "baseline_long2",
+      "model": "swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs",
+      "short": {
+        "decode_tok_s_median": 69.9,
+        "decode_tok_s_all": [
+          49.0,
+          90.8
+        ],
+        "prefill_tok_s_median": 602.8,
+        "prefill_tok_s_all": [
+          498.6,
+          706.9
+        ],
+        "ttft_s_median": 0.49
+      },
+      "short_runs": [
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.576,
+          "total_s": 5.777,
+          "decode_tok_s": 49.0,
+          "prefill_tok_s": 498.6,
+          "server_timings": {
+            "prompt_per_second": 507.6,
+            "predicted_per_second": 49.2,
+            "predicted_n": 256,
+            "draft_n": 185,
+            "draft_n_accepted": 118
+          }
+        },
+        {
+          "chunks": 256,
+          "completion_tokens": 256,
+          "prompt_tokens": 287,
+          "ttft_s": 0.406,
+          "total_s": 3.213,
+          "decode_tok_s": 90.8,
+          "prefill_tok_s": 706.9,
+          "server_timings": {
+            "prompt_per_second": 716.2,
+            "predicted_per_second": 91.2,
+            "predicted_n": 256,
+            "draft_n": 193,
+            "draft_n_accepted": 131
+          }
+        }
+      ],
+      "gpu_temp_max_c": 83.34,
+      "gpu_temp_avg_c": 76.2,
+      "gpu_vram_max_mib": 7707.0,
+      "gpu_power_max_w": 95.64,
+      "long": {
+        "decode_tok_s_median": 86.3,
+        "decode_tok_s_all": [
+          88.1,
+          84.5
+        ],
+        "prefill_tok_s_median": 1460.7,
+        "prefill_tok_s_all": [
+          1461.1,
+          1460.2
+        ],
+        "ttft_s_median": 3.85
+      },
+      "long_runs": [
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.849,
+          "total_s": 5.289,
+          "decode_tok_s": 88.1,
+          "prefill_tok_s": 1461.1,
+          "server_timings": {
+            "prompt_per_second": 1484.0,
+            "predicted_per_second": 88.4,
+            "predicted_n": 128,
+            "draft_n": 97,
+            "draft_n_accepted": 74
+          }
+        },
+        {
+          "chunks": 128,
+          "completion_tokens": 128,
+          "prompt_tokens": 5623,
+          "ttft_s": 3.851,
+          "total_s": 5.353,
+          "decode_tok_s": 84.5,
+          "prefill_tok_s": 1460.2,
+          "server_timings": {
+            "prompt_per_second": 1490.6,
+            "predicted_per_second": 85.1,
+            "predicted_n": 128,
+            "draft_n": 107,
+            "draft_n_accepted": 75
+          }
+        }
+      ],
+      "long_prompt_tokens": 5623
+    },
+    "log": [
+      "strata-poly: Qwen4 KV resident: 131072 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 592 MiB",
+      "strata-poly: the 7539 experts outside VRAM in 8.6 GiB of pinned memory in 0.6 s",
+      "strata-poly: a token's experts the card lacks: 106.2 MiB by the profile, 8.67 ms at 12.8 GB/s; routed on the host, 40 round trips of 10 us, 0.38 ms: routed on the host",
+      "strata-poly: loaded in 2.2 s; 3951 of 10496 routed experts in VRAM (4.2 GiB), 17 CPU threads",
+      "strata-poly: conversation cache sized from the free RAM: 5376 MiB for up to 4 parked conversations (--conversation-cache-mib N sets it, 0 turns it off)",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.48)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 707 ms (409.0 tok/s), 128 generated in 2444 ms (52.4 tok/s), drafts accepted 73 of 105",
+      "strata serve: prompt 289 tokens = 0 reused + 289 read in 552 ms (523.4 tok/s), 128 generated in 2439 ms (52.5 tok/s), drafts accepted 72 of 101",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 565 ms (507.6 tok/s), 256 generated in 5207 ms (49.2 tok/s), drafts accepted 118 of 185",
+      "strata serve: prompt 287 tokens = 0 reused + 287 read in 401 ms (716.3 tok/s), 256 generated in 2808 ms (91.2 tok/s), drafts accepted 131 of 193",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (45 ms): 0.00 GiB given back, the expert cache 3550 -> 3550 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3789 ms (1484.0 tok/s), 128 generated in 1448 ms (88.4 tok/s), drafts accepted 74 of 97",
+      "strata-poly: the attention cache is cut to its 4096-row ring and the block cache at 5623 tokens (32 ms): 0.00 GiB given back, the expert cache 3554 -> 3554 experts",
+      "strata serve: prompt 5623 tokens = 0 reused + 5623 read in 3772 ms (1490.6 tok/s), 128 generated in 1504 ms (85.1 tok/s), drafts accepted 75 of 107"
+    ]
+  }
+]

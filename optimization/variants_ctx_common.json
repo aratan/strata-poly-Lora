@@ -1,0 +1,13 @@
+[
+  {"name": "baseline", "mods": {}},
+  {"name": "kvq4", "mods": {"--kv": "q4_0"}},
+  {"name": "kvnvfp4", "mods": {"--kv": "nvfp4"}},
+  {"name": "basinkv", "mods": {"--basinkv": "", "--kv": null, "--kv-block-cache": null, "--kv-block-stage-above": null}},
+  {"name": "basinkv_q8", "mods": {"--basinkv": "", "--basinkv-hot-quant": "q8_0", "--kv": null, "--kv-block-cache": null, "--kv-block-stage-above": null}},
+  {"name": "block2048", "mods": {"--kv-block-cache": "2048"}},
+  {"name": "vramplus", "mods": {"--vram-reserve-mib": "448", "--snap-dtype": "fp16"}},
+  {"name": "vramplus_kvq4", "mods": {"--vram-reserve-mib": "448", "--snap-dtype": "fp16", "--kv": "q4_0"}},
+  {"name": "threads8", "mods": {"--threads": "8"}},
+  {"name": "threads16", "mods": {"--threads": "16"}},
+  {"name": "kvq4_block2048", "mods": {"--kv": "q4_0", "--kv-block-cache": "2048"}}
+]

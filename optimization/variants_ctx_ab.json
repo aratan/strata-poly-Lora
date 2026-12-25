@@ -1,0 +1,8 @@
+[
+  {"name": "baseline_a", "mods": {}},
+  {"name": "kvq4_a", "mods": {"--kv": "q4_0"}},
+  {"name": "vramplus_a", "mods": {"--vram-reserve-mib": "448", "--snap-dtype": "fp16"}},
+  {"name": "baseline_b", "mods": {}},
+  {"name": "kvq4_b", "mods": {"--kv": "q4_0"}},
+  {"name": "vramplus_b", "mods": {"--vram-reserve-mib": "448", "--snap-dtype": "fp16"}}
+]

@@ -1,0 +1,6 @@
+[
+  {"name": "ple_latin_a", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}},
+  {"name": "ple_latin_headq4_a", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--draft-head-q4": ""}},
+  {"name": "ple_latin_b", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}},
+  {"name": "ple_latin_headq4_b", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--draft-head-q4": ""}}
+]

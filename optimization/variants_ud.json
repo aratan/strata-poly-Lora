@@ -1,0 +1,22 @@
+[
+  {"name": "baseline", "mods": {}},
+  {"name": "screen", "mods": {"--draft-screen": ""}},
+  {"name": "headq4", "mods": {"--draft-head-q4": ""}},
+  {"name": "vocab_latin", "mods": {"--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}},
+  {"name": "vocab_en", "mods": {"--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_en.bin"}},
+  {"name": "kv_q4", "mods": {"--kv": "q4_0"}},
+  {"name": "kv_nvfp4", "mods": {"--kv": "nvfp4"}},
+  {"name": "threads16", "mods": {"--threads": "16"}},
+  {"name": "threads8", "mods": {"--threads": "8"}},
+  {"name": "threads20", "mods": {"--threads": "20"}},
+  {"name": "threads24", "mods": {"--threads": "24"}},
+  {"name": "pin_auto", "mods": {"--pin-workers": "auto"}},
+  {"name": "mtp4", "mods": {"--window": "8", "--mtp-window": "4"}},
+  {"name": "mtp12", "mods": {"--window": "12", "--mtp-window": "12"}},
+  {"name": "mtp16", "mods": {"--window": "16", "--mtp-window": "16"}},
+  {"name": "block2048", "mods": {"--kv-block-cache": "2048"}},
+  {"name": "block8192", "mods": {"--kv-block-cache": "8192"}},
+  {"name": "reserve448", "mods": {"--vram-reserve-mib": "448"}},
+  {"name": "draftboost2", "mods": {"--draft-cache-boost": "2"}},
+  {"name": "lookup0", "mods": {"--lookup": "0"}}
+]

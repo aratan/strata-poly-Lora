@@ -1,0 +1,6 @@
+[
+  {"name": "baseline_w", "mods": {}},
+  {"name": "lookup0_w", "mods": {"--lookup": "0"}},
+  {"name": "ple_direct", "mods": {"--ple-direct": ""}},
+  {"name": "vocab_latin_w", "mods": {"--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}}
+]

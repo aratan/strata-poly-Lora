@@ -1,0 +1,9 @@
+[
+  {"name": "baseline", "mods": {}},
+  {"name": "kvq4", "mods": {"--kv": "q4_0"}},
+  {"name": "kvnvfp4", "mods": {"--kv": "nvfp4"}},
+  {"name": "block2048", "mods": {"--kv-block-cache": "2048"}},
+  {"name": "vramplus", "mods": {"--vram-reserve-mib": "448", "--snap-dtype": "fp16"}},
+  {"name": "vramplus_kvq4", "mods": {"--vram-reserve-mib": "448", "--snap-dtype": "fp16", "--kv": "q4_0"}},
+  {"name": "basinkv", "mods": {"--basinkv": "", "--kv": null, "--kv-block-cache": null, "--kv-block-stage-above": null}}
+]

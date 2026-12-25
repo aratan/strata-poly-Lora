@@ -1,0 +1,16 @@
+[
+  {"name": "baseline", "mods": {}},
+  {"name": "ple_direct", "mods": {"--ple-direct": ""}},
+  {"name": "vocab_latin", "mods": {"--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}},
+  {"name": "ple_latin", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}},
+  {"name": "ple_latin_kvq4", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--kv": "q4_0"}},
+  {"name": "ple_latin_t16", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--threads": "16"}},
+  {"name": "ple_latin_t8", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--threads": "8"}},
+  {"name": "ple_latin_block2048", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--kv-block-cache": "2048"}},
+  {"name": "ple_latin_block8192", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--kv-block-cache": "8192"}},
+  {"name": "ple_latin_res448", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--vram-reserve-mib": "448"}},
+  {"name": "ple_latin_screen", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--draft-screen": ""}},
+  {"name": "ple_latin_headq4", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin", "--draft-head-q4": ""}},
+  {"name": "ple_latin_cum075", "mods": {"--ple-direct": "", "--draft-vocab-file": "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"}, "env": {"STRATA_POLY_MTP_CUM_SCALE": "0.75"}},
+  {"name": "baseline_repeat", "mods": {}}
+]

@@ -1,0 +1,36 @@
+{
+  "exe": "/home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly",
+  "args": [
+    "--model",
+    "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "--max-context",
+    "131072",
+    "--expert-profile",
+    "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+    "--kv",
+    "q8_0",
+    "--kv-block-cache"
+  ],
+  "cwd": "/home/victor/Documents/PolyStrata/terminal",
+  "tokenizer": "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/tokenizer",
+  "model_name": "swift-qwen4-35b-a3b-gsq-rco-iq3_s",
+  "display_name": "Swift Qwen4-35B-A3B GSQ-RCO IQ3_S",
+  "arch": "qwen4exp",
+  "log": "/home/victor/Documents/PolyStrata/terminal/strata-qwen4-gsq-swift-iq3_s.log",
+  "lib_dirs": [
+    "/opt/cuda/bin",
+    "/opt/cuda/lib64"
+  ],
+  "port": 8081,
+  "gpu": 0,
+  "gpus_asked": true,
+  "args_written": [
+    "--model",
+    "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+    "--max-context",
+    "32768",
+    "--expert-profile",
+    "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt"
+  ],
+  "switch_on_request": true
+}

@@ -1,0 +1,742 @@
+[
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "baseline",
+    "mods": {},
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"
+    ],
+    "ok": true,
+    "load_s": 7.5,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 78.33,
+      "total_s": 80.03,
+      "prefill_tok_s": 1556.9,
+      "decode_tok_s": 74.5,
+      "server": {
+        "prompt_per_second": 1559.3,
+        "predicted_per_second": 74.3,
+        "draft_n": 83,
+        "draft_n_accepted": 75
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:39:08 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 8031 experts outside VRAM in 9.9 GiB of pinned memory in 2.2 s",
+      "strata-poly: a token's experts the card lacks: 73.0 MiB by the profile, 29.29 ms at 2.6 GB/s; routed on the host, 40 round trips of 16 us, 0.65 ms: routed on the host",
+      "strata-poly: loaded in 5.9 s; 3295 of 10496 routed experts in VRAM (3.9 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.49)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 78207 ms (1559.3 tok/s), 128 generated in 1724 ms (74.3 tok/s), drafts accepted 75 of 83"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "kvq4",
+    "mods": {
+      "--kv": "q4_0"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv",
+      "q4_0"
+    ],
+    "ok": true,
+    "load_s": 24.0,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 103.18,
+      "total_s": 105.26,
+      "prefill_tok_s": 1182.0,
+      "decode_tok_s": 60.9,
+      "server": {
+        "prompt_per_second": 1183.6,
+        "predicted_per_second": 60.8,
+        "draft_n": 81,
+        "draft_n_accepted": 68
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:40:38 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --kv q4_0",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q4_0 KV cache: 576 bytes a row (288 K + 288 V)",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 8023 experts outside VRAM in 9.9 GiB of pinned memory in 5.2 s",
+      "strata-poly: a token's experts the card lacks: 61.8 MiB by the profile, 81.05 ms at 0.8 GB/s; routed on the host, 40 round trips of 26 us, 1.04 ms: routed on the host",
+      "strata-poly: loaded in 22.1 s; 3286 of 10496 routed experts in VRAM (3.9 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.49)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 103036 ms (1183.6 tok/s), 128 generated in 2105 ms (60.8 tok/s), drafts accepted 68 of 81"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "kvnvfp4",
+    "mods": {
+      "--kv": "nvfp4"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv",
+      "nvfp4"
+    ],
+    "ok": true,
+    "load_s": 24.5,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 96.25,
+      "total_s": 98.46,
+      "prefill_tok_s": 1267.0,
+      "decode_tok_s": 57.6,
+      "server": {
+        "prompt_per_second": 1268.2,
+        "predicted_per_second": 57.5,
+        "draft_n": 82,
+        "draft_n_accepted": 72
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:42:50 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --kv nvfp4",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 nvfp4 KV cache: 576 bytes a row (288 K + 288 V)",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 7830 experts outside VRAM in 9.7 GiB of pinned memory in 5.1 s",
+      "strata-poly: a token's experts the card lacks: 47.6 MiB by the profile, 30.28 ms at 1.6 GB/s; routed on the host, 40 round trips of 30 us, 1.20 ms: routed on the host",
+      "strata-poly: loaded in 22.9 s; 3475 of 10496 routed experts in VRAM (4.2 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.49)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 96163 ms (1268.2 tok/s), 128 generated in 2227 ms (57.5 tok/s), drafts accepted 72 of 82"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "block2048",
+    "mods": {
+      "--kv-block-cache": "2048"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv-block-cache",
+      "2048"
+    ],
+    "ok": true,
+    "load_s": 34.5,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 179.68,
+      "total_s": 182.01,
+      "prefill_tok_s": 678.7,
+      "decode_tok_s": 54.5,
+      "server": {
+        "prompt_per_second": 679.2,
+        "predicted_per_second": 54.5,
+        "draft_n": 87,
+        "draft_n_accepted": 72
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:44:56 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --kv-block-cache 2048",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 2048 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 7892 experts outside VRAM in 9.7 GiB of pinned memory in 6.4 s",
+      "strata-poly: a token's experts the card lacks: 41.8 MiB by the profile, 26.38 ms at 1.7 GB/s; routed on the host, 40 round trips of 26 us, 1.02 ms: routed on the host",
+      "strata-poly: loaded in 32.8 s; 3417 of 10496 routed experts in VRAM (4.1 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.49)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 179556 ms (679.2 tok/s), 128 generated in 2346 ms (54.5 tok/s), drafts accepted 72 of 87"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "vramplus",
+    "mods": {
+      "--vram-reserve-mib": "448",
+      "--snap-dtype": "fp16"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--vram-reserve-mib",
+      "448",
+      "--snap-dtype",
+      "fp16"
+    ],
+    "ok": true,
+    "load_s": 84.6,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 182.7,
+      "total_s": 184.99,
+      "prefill_tok_s": 667.5,
+      "decode_tok_s": 55.4,
+      "server": {
+        "prompt_per_second": 667.8,
+        "predicted_per_second": 55.5,
+        "draft_n": 81,
+        "draft_n_accepted": 66
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:48:35 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --vram-reserve-mib 448 --snap-dtype fp16",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 528 MiB",
+      "strata-poly: the 8182 experts outside VRAM in 10.1 GiB of pinned memory in 9.5 s",
+      "strata-poly: a token's experts the card lacks: 41.6 MiB by the profile, 39.32 ms at 1.1 GB/s; routed on the host, 40 round trips of 26 us, 1.06 ms: routed on the host",
+      "strata-poly: loaded in 82.4 s; 3129 of 10496 routed experts in VRAM (3.7 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 182627 ms (667.8 tok/s), 128 generated in 2305 ms (55.5 tok/s), drafts accepted 66 of 81"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "vramplus_kvq4",
+    "mods": {
+      "--vram-reserve-mib": "448",
+      "--snap-dtype": "fp16",
+      "--kv": "q4_0"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--vram-reserve-mib",
+      "448",
+      "--snap-dtype",
+      "fp16",
+      "--kv",
+      "q4_0"
+    ],
+    "ok": true,
+    "load_s": 70.1,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 134.36,
+      "total_s": 136.56,
+      "prefill_tok_s": 907.6,
+      "decode_tok_s": 57.9,
+      "server": {
+        "prompt_per_second": 908.4,
+        "predicted_per_second": 57.9,
+        "draft_n": 80,
+        "draft_n_accepted": 65
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:53:09 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --vram-reserve-mib 448 --snap-dtype fp16 --kv q4_0",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q4_0 KV cache: 576 bytes a row (288 K + 288 V)",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 528 MiB",
+      "strata-poly: the 8188 experts outside VRAM in 10.1 GiB of pinned memory in 12.2 s",
+      "strata-poly: a token's experts the card lacks: 37.7 MiB by the profile, 33.16 ms at 1.2 GB/s; routed on the host, 40 round trips of 27 us, 1.10 ms: routed on the host",
+      "strata-poly: loaded in 68.0 s; 3123 of 10496 routed experts in VRAM (3.7 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 134254 ms (908.4 tok/s), 128 generated in 2210 ms (57.9 tok/s), drafts accepted 65 of 80"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "basinkv",
+    "mods": {
+      "--basinkv": "",
+      "--kv": null,
+      "--kv-block-cache": null,
+      "--kv-block-stage-above": null
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--basinkv"
+    ],
+    "ok": true,
+    "load_s": 6.5,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 154.76,
+      "total_s": 156.88,
+      "prefill_tok_s": 788.0,
+      "decode_tok_s": 59.9,
+      "server": {
+        "prompt_per_second": 788.4,
+        "predicted_per_second": 59.7,
+        "draft_n": 74,
+        "draft_n_accepted": 61
+      }
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-23 23:56:38 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --basinkv",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 BasinKV: 11 attn layers, resident 2048 tok (4 sink + 112 sparse + 12 local, B=16), cap=8, index=quest (alpha=0.25, beta=0.10), host=int8, UVA=on | GPU 134.4 MiB (hot 44.0 + idx 89.4 + meta 1.0), pinned RAM 1430.0 MiB",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 7737 experts outside VRAM in 9.5 GiB of pinned memory in 1.0 s",
+      "strata-poly: a token's experts the card lacks: 28.3 MiB by the profile, 8.94 ms at 3.3 GB/s; routed on the host, 40 round trips of 18 us, 0.72 ms: routed on the host",
+      "strata-poly: loaded in 5.0 s; 3574 of 10496 routed experts in VRAM (4.3 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.49)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 154677 ms (788.4 tok/s), 128 generated in 2143 ms (59.7 tok/s), drafts accepted 61 of 74"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "baseline_a",
+    "mods": {},
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"
+    ],
+    "ok": true,
+    "load_s": 118.6,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 75.88,
+      "total_s": 78.05,
+      "prefill_tok_s": 1607.2,
+      "decode_tok_s": 58.5,
+      "server": {
+        "prompt_per_second": 1609.0,
+        "predicted_per_second": 58.5,
+        "draft_n": 86,
+        "draft_n_accepted": 67
+      },
+      "gpu_temp_start_c": 52.5,
+      "gpu_temp_end_c": 74.27
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-24 00:15:44 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 8104 experts outside VRAM in 10.0 GiB of pinned memory in 8.9 s",
+      "strata-poly: a token's experts the card lacks: 31.0 MiB by the profile, 19.64 ms at 1.7 GB/s; routed on the host, 40 round trips of 26 us, 1.02 ms: routed on the host",
+      "strata-poly: loaded in 115.4 s; 3208 of 10496 routed experts in VRAM (3.8 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 75795 ms (1609.0 tok/s), 128 generated in 2189 ms (58.5 tok/s), drafts accepted 67 of 86"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "kvq4_a",
+    "mods": {
+      "--kv": "q4_0"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv",
+      "q4_0"
+    ],
+    "ok": true,
+    "load_s": 8.0,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 72.87,
+      "total_s": 74.91,
+      "prefill_tok_s": 1673.5,
+      "decode_tok_s": 62.4,
+      "server": {
+        "prompt_per_second": 1675.6,
+        "predicted_per_second": 62.3,
+        "draft_n": 74,
+        "draft_n_accepted": 59
+      },
+      "gpu_temp_start_c": 61.45,
+      "gpu_temp_end_c": 81.47
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-24 00:19:04 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --kv q4_0",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q4_0 KV cache: 576 bytes a row (288 K + 288 V)",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 8130 experts outside VRAM in 10.0 GiB of pinned memory in 2.0 s",
+      "strata-poly: a token's experts the card lacks: 29.3 MiB by the profile, 9.30 ms at 3.3 GB/s; routed on the host, 40 round trips of 18 us, 0.74 ms: routed on the host",
+      "strata-poly: loaded in 6.3 s; 3184 of 10496 routed experts in VRAM (3.8 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 72779 ms (1675.6 tok/s), 128 generated in 2056 ms (62.3 tok/s), drafts accepted 59 of 74"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "vramplus_a",
+    "mods": {
+      "--vram-reserve-mib": "448",
+      "--snap-dtype": "fp16"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--vram-reserve-mib",
+      "448",
+      "--snap-dtype",
+      "fp16"
+    ],
+    "ok": true,
+    "load_s": 7.5,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 77.17,
+      "total_s": 79.2,
+      "prefill_tok_s": 1580.4,
+      "decode_tok_s": 62.6,
+      "server": {
+        "prompt_per_second": 1582.2,
+        "predicted_per_second": 62.4,
+        "draft_n": 80,
+        "draft_n_accepted": 65
+      },
+      "gpu_temp_start_c": 61.45,
+      "gpu_temp_end_c": 83.96
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-24 00:20:40 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --vram-reserve-mib 448 --snap-dtype fp16",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 528 MiB",
+      "strata-poly: the 8271 experts outside VRAM in 10.2 GiB of pinned memory in 1.8 s",
+      "strata-poly: a token's experts the card lacks: 29.7 MiB by the profile, 9.39 ms at 3.3 GB/s; routed on the host, 40 round trips of 20 us, 0.81 ms: routed on the host",
+      "strata-poly: loaded in 5.8 s; 3042 of 10496 routed experts in VRAM (3.6 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 77078 ms (1582.2 tok/s), 128 generated in 2052 ms (62.4 tok/s), drafts accepted 65 of 80"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "baseline_b",
+    "mods": {},
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin"
+    ],
+    "ok": true,
+    "load_s": 11.0,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 81.33,
+      "total_s": 83.25,
+      "prefill_tok_s": 1499.4,
+      "decode_tok_s": 66.0,
+      "server": {
+        "prompt_per_second": 1500.8,
+        "predicted_per_second": 66.1,
+        "draft_n": 84,
+        "draft_n_accepted": 67
+      },
+      "gpu_temp_start_c": 64.49,
+      "gpu_temp_end_c": 84.43
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-24 00:22:20 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 8123 experts outside VRAM in 10.0 GiB of pinned memory in 3.5 s",
+      "strata-poly: a token's experts the card lacks: 26.2 MiB by the profile, 16.52 ms at 1.7 GB/s; routed on the host, 40 round trips of 25 us, 0.99 ms: routed on the host",
+      "strata-poly: loaded in 9.4 s; 3192 of 10496 routed experts in VRAM (3.8 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 81255 ms (1500.8 tok/s), 128 generated in 1937 ms (66.1 tok/s), drafts accepted 67 of 84"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "kvq4_b",
+    "mods": {
+      "--kv": "q4_0"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--kv",
+      "q4_0"
+    ],
+    "ok": true,
+    "load_s": 10.0,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 81.59,
+      "total_s": 83.79,
+      "prefill_tok_s": 1494.6,
+      "decode_tok_s": 57.9,
+      "server": {
+        "prompt_per_second": 1496.6,
+        "predicted_per_second": 58.0,
+        "draft_n": 80,
+        "draft_n_accepted": 60
+      },
+      "gpu_temp_start_c": 64.75,
+      "gpu_temp_end_c": 83.19
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-24 00:24:06 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --kv q4_0",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q4_0 KV cache: 576 bytes a row (288 K + 288 V)",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 336 MiB",
+      "strata-poly: the 8140 experts outside VRAM in 10.0 GiB of pinned memory in 2.6 s",
+      "strata-poly: a token's experts the card lacks: 25.2 MiB by the profile, 15.93 ms at 1.7 GB/s; routed on the host, 40 round trips of 26 us, 1.06 ms: routed on the host",
+      "strata-poly: loaded in 8.5 s; 3176 of 10496 routed experts in VRAM (3.8 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 81487 ms (1496.6 tok/s), 128 generated in 2207 ms (58.0 tok/s), drafts accepted 60 of 80"
+    ]
+  },
+  {
+    "model": "strata-qwen4-gsq-swift-iq3_s",
+    "variant": "vramplus_b",
+    "mods": {
+      "--vram-reserve-mib": "448",
+      "--snap-dtype": "fp16"
+    },
+    "env": {},
+    "args": [
+      "--model",
+      "/home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+      "--max-context",
+      "131072",
+      "--expert-profile",
+      "/home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt",
+      "--kv",
+      "q8_0",
+      "--kv-block-cache",
+      "--kv-block-stage-above",
+      "0",
+      "--ple-direct",
+      "--draft-vocab-file",
+      "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
+      "--vram-reserve-mib",
+      "448",
+      "--snap-dtype",
+      "fp16"
+    ],
+    "ok": true,
+    "load_s": 8.5,
+    "result": {
+      "prompt_tokens": 121951,
+      "completion_tokens": 128,
+      "ttft_s": 79.69,
+      "total_s": 81.75,
+      "prefill_tok_s": 1530.3,
+      "decode_tok_s": 61.7,
+      "server": {
+        "prompt_per_second": 1531.9,
+        "predicted_per_second": 61.6,
+        "draft_n": 84,
+        "draft_n_accepted": 75
+      },
+      "gpu_temp_start_c": 65.04,
+      "gpu_temp_end_c": 81.39
+    },
+    "target": 121000,
+    "log": [
+      "[strata] 2026-12-24 00:25:53 engine started: /home/victor/Documents/PolyStrata/terminal/engine-poly/strata-poly --serve --model /home/victor/qwen4-swift-iq3s/Swift-Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf --max-context 131072 --expert-profile /home/victor/Documents/PolyStrata-data/packs/qwen4-gsq-swift-iq3_s/expert-profile.txt --kv q8_0 --kv-block-cache --kv-block-stage-above 0 --ple-direct --draft-vocab-file /home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin --vram-reserve-mib 448 --snap-dtype fp16",
+      "strata-poly: qwen4: MTP curated draft vocab (62102/248320 rows, zero-copy indexed, 0.24 MiB index; target output.weight untouched)",
+      "strata-poly: Qwen4 KV resident: 4096 cells in VRAM, 131072 in pinned RAM",
+      "strata-poly: Qwen4 q8_0 KV cache: 544 bytes a row",
+      "strata-poly: Qwen4 host-KV block cache: 4096 blocks + 512 bypass a layer, 4096 rows resident",
+      "strata-poly: post-cache VRAM audit: +80 MiB (graphs=48 MiB, draft=32 MiB) -> effective reserve 528 MiB",
+      "strata-poly: the 8261 experts outside VRAM in 10.2 GiB of pinned memory in 1.6 s",
+      "strata-poly: a token's experts the card lacks: 25.7 MiB by the profile, 16.21 ms at 1.7 GB/s; routed on the host, 40 round trips of 26 us, 1.04 ms: routed on the host",
+      "strata-poly: loaded in 6.7 s; 3054 of 10496 routed experts in VRAM (3.7 GiB), 17 CPU threads",
+      "strata-poly: MTP window 8 (cumulative confidence threshold 0.50)",
+      "strata-poly: ready for requests (context 131072); an engine that waits for one uses no CPU",
+      "strata serve: prompt 121951 tokens = 0 reused + 121951 read in 79608 ms (1531.9 tok/s), 128 generated in 2077 ms (61.6 tok/s), drafts accepted 75 of 84"
+    ]
+  }
+]
