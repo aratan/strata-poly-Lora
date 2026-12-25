@@ -55,6 +55,7 @@ td.log
 /terminal/run-*.sh
 /run-*.sh
 /terminal/strata-*.json
+!/terminal/strata-qwen4-ud-iq2_xs.json
 /strata-*.json
 /terminal/strata-*.json.bak
 /terminal/strata-*.log
