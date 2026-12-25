@@ -1,4 +1,4 @@
-<h1 align="center">PolyStrata</h1>
+<h1 align="center">PolyStrata + LoRA</h1>
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt-BR.md) · [Türkçe](README.tr.md) · [한국어](README.ko.md) · [Magyar](README.hu.md)
 
