@@ -112,6 +112,9 @@ struct Options {
     int cvec_mode = 1;                    ///< 0 = project, 1 = add
     int cvec_single = -1;                 ///< --cvec-dir single:L
 
+    // LoRA adapters (llama.cpp GGUF, Qwen4 qwen4exp): --lora FILE[:SCALE], repeatable (stacked)
+    std::vector<std::pair<std::string, float>> lora_files;
+
     int max_context = 8192;
     int threads = 0;              ///< 0: the CPUs this process may use
     std::string pin_workers;      ///< the CPU threads' CPUs: "" or "off" none (the system places them), "auto"
@@ -1664,6 +1667,18 @@ protected:
     /// lin(w1 -> y1) and lin(w2 -> y2) of one input, in one launch where the two are Q8_0 of one shape.
     void lin_pair(const Dev& w1, const Dev& w2, const float* x, float* y1, float* y2, int n, const void* xq);
     void lin_raw(const Dev& w, const float* x, float* y, int n, const void* xq, int rows_per_x, bool xq_is_half = false);
+    /// A LoRA delta attached to one quantized matrix: lin() adds scale * B (A x) to the product after lin_raw().
+    struct LoraTarget {
+        const float* a = nullptr;   ///< device: rank rows of n_in floats
+        const float* b = nullptr;   ///< device: n_out rows of rank floats
+        int n_in = 0, n_out = 0, rank = 0;
+        float scale = 1.0f;
+    };
+    /// Attach a LoRA delta to the matrix whose dev pointer is `w` (host A and B copied to the card).  The same
+    /// weight is attached once; the default path (no --lora) never enters the map.
+    void lora_attach(const void* w, const float* a_host, const float* b_host, int n_in, int n_out, int rank,
+                     float scale);
+    bool lora_covers(const void* w) const noexcept { return !lora_targets_.empty() && lora_targets_.find(w) != lora_targets_.end(); }
     /// Products of one x, nothing writing x between them: in the scope a prompt's lin() quantizes x once for the
     /// products of one type (SYCL: Mmq::quantize() writes the same halves each time, so the same bits).  Scopes nest.
     /// STRATA_SYCL_QUANTIZE_ONCE=0: each product quantizes x, as before.
@@ -2547,6 +2562,7 @@ protected:
     float* wf_ = nullptr;      ///< the largest BF16 matrix as floats: lin() multiplies a prompt batch by cuBLAS
     size_t bf16_max_ = 0;      ///< that matrix's values
     std::vector<Dev> mats_;    ///< the quantized matrices upload() put in VRAM, lin()'s (alloc() makes room for them)
+    std::unordered_map<const void*, std::vector<LoraTarget>> lora_targets_;   ///< LoRA deltas by weight pointer
     float *g_ = nullptr, *u_ = nullptr, *h_ = nullptr, *d_ = nullptr, *rl_ = nullptr,
           *logits_ = nullptr;
     void *xq_ = nullptr, *q8_ = nullptr;

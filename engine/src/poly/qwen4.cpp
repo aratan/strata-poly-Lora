@@ -722,6 +722,27 @@ void Qwen4::load_geometry() {
                          loop_cd_per_stream_ ? "per_stream" : "global");
         }
     }
+    // Opt-in LoRA adapters (--lora): llama.cpp-format GGUF, dense targets only in phase 1 (ssm_out, attn_output,
+    // ffn_down_shexp).  The deltas attach to the matrices in load_layer().
+    lora_.reset();
+    if (!opt_.lora_files.empty()) {
+        lora_ = std::make_unique<LoraSet>(LoraSet::load(opt_.lora_files, (int) n_layer_));
+        if (lora_->tensors == 0)
+            throw std::runtime_error(
+                "--lora: no dense LoRA target (ssm_out, attn_output, ffn_down_shexp) in the adapter");
+        int layers_with = 0;
+        for (const auto& ls : lora_->layers) {
+            int n = 0;
+            for (const auto& v : ls)
+                if (!v.empty()) ++n;
+            if (n) ++layers_with;
+        }
+        std::fprintf(stderr, "strata-poly: LoRA: %d target matrices on %d layers\n", lora_->tensors, layers_with);
+        if (lora_->exps_skipped)
+            std::fprintf(stderr,
+                         "strata-poly: LoRA: %d ffn_down_exps pairs skipped (routed-expert LoRA is not supported yet)\n",
+                         lora_->exps_skipped);
+    }
     validate_draft_head_options();
 #if !defined(STRATA_GPU_METAL)
     {
@@ -916,6 +937,34 @@ void Qwen4::load_layer(int il) {
                            n_embd_, 1, kExactBF16);
 #endif
 
+    // --lora: attach the layer's dense LoRA deltas to its matrices (Engine::lin adds scale * B (A x) to the product).
+    if (lora_ && (size_t) il < lora_->layers.size()) {
+        const auto& ls = lora_->layers[(size_t) il];
+        auto attach = [&](int slot, const Dev& d, const char* target) {
+            for (const LoraSlotWeights& w : ls[(size_t) slot]) {
+                if (d.n_in != w.n_in || d.n_out != w.n_out)
+                    throw std::runtime_error("LoRA target " + std::string(target) + " at layer " + std::to_string(il) +
+                                             " has shape [" + std::to_string(w.n_in) + ", " + std::to_string(w.n_out) +
+                                             "], but the model matrix is [" + std::to_string(d.n_in) + ", " +
+                                             std::to_string(d.n_out) + "]");
+                lora_attach(d.p, w.a.data(), w.b.data(), w.n_in, w.n_out, w.rank, w.scale);
+            }
+        };
+        if (B.wo.p) {
+            if (B.gdn) {
+                if (!ls[LoraSet::kAttnOut].empty())
+                    throw std::runtime_error("LoRA target attn_output at layer " + std::to_string(il) +
+                                             ", but that layer is a Gated Delta Net layer");
+                attach(LoraSet::kSsmOut, B.wo, "ssm_out");
+            } else {
+                if (!ls[LoraSet::kSsmOut].empty())
+                    throw std::runtime_error("LoRA target ssm_out at layer " + std::to_string(il) +
+                                             ", but that layer is an attention layer");
+                attach(LoraSet::kAttnOut, B.wo, "attn_output");
+            }
+        }
+        if (L.sh_down.p) attach(LoraSet::kFfnDownShexp, L.sh_down, "ffn_down_shexp");
+    }
     if (il == n_layer_ - 1) {
         out_hc_ = load_gr(-1, "output_hc", false);
     }
@@ -1107,6 +1156,8 @@ void Qwen4::load_drafter() {
 // branches stay CUDA/HIP-only (their headers are not included on Metal).
 bool Qwen4::mat_uses_q8_1(const Dev& d, int n) const noexcept {
     if (!d.p || d.type == kTypeF32 || d.type == kTypeBF16) return false;
+    // A LoRA target keeps its input x in fp32: the delta kernel reads x, and lin() quantizes it on its own.
+    if (lora_covers(d.p)) return false;
 #if !defined(STRATA_GPU_SYCL) && !defined(STRATA_GPU_METAL)
     if (d.type == hc_fp8::kTypeHcFp8) return false;
     if (d.type == prefill_q8::kTypeQ8Planes) {

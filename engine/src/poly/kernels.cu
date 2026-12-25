@@ -4501,6 +4501,47 @@ void axpy(const float* x, float a, float* acc, int n, bool add, void* stream) {
     axpy_kernel<<<grid(n, 256), 256, 0, cs(stream)>>>(x, a, acc, n, add);
 }
 
+// LoRA delta of a lin() product: y[t][o] += scale * sum_r B[o][r] * (sum_i A[r][i] * x[t][i]).  One block per token:
+// the dot of each rank row of A is reduced across the block, then each thread adds its share of the n_out rows.
+__global__ void lora_add_kernel(const float* __restrict__ x, float* __restrict__ y, const float* __restrict__ a,
+                                const float* __restrict__ b, int n_in, int n_out, int rank, float scale) {
+    extern __shared__ float smem[];
+    float* part = smem;              // each warp's partial dot for a rank row: part[warp * rank + r]
+    float* dot = smem + 32 * rank;   // the block's dot for a rank row: dot[r]
+    const int t = blockIdx.x;
+    const float* xt = x + (size_t) t * n_in;
+    float* yt = y + (size_t) t * n_out;
+    const int lane = threadIdx.x & 31, warp = threadIdx.x >> 5;
+    for (int r = 0; r < rank; ++r) {
+        const float* ar = a + (size_t) r * n_in;
+        float acc = 0.0f;
+        for (int i = threadIdx.x; i < n_in; i += blockDim.x) acc += ar[i] * xt[i];
+        for (int off = 16; off > 0; off >>= 1) acc += __shfl_down_sync(0xffffffffu, acc, off);
+        if (lane == 0) part[warp * rank + r] = acc;
+    }
+    __syncthreads();
+    const int nw = blockDim.x >> 5;
+    if (threadIdx.x < rank) {
+        float s = 0.0f;
+        for (int w = 0; w < nw; ++w) s += part[w * rank + threadIdx.x];
+        dot[threadIdx.x] = s;
+    }
+    __syncthreads();
+    for (int o = threadIdx.x; o < n_out; o += blockDim.x) {
+        const float* bo = b + (size_t) o * rank;
+        float acc = 0.0f;
+        for (int r = 0; r < rank; ++r) acc += bo[r] * dot[r];
+        yt[o] += scale * acc;
+    }
+}
+
+void lora_add(const float* x, float* y, const float* a, const float* b, int n, int n_in, int n_out, int rank,
+              float scale, void* stream) {
+    if (n <= 0 || n_in <= 0 || n_out <= 0 || rank <= 0) return;
+    const size_t smem = (size_t) (32 * rank + rank) * sizeof(float);
+    lora_add_kernel<<<n, 256, smem, cs(stream)>>>(x, y, a, b, n_in, n_out, rank, scale);
+}
+
 __global__ void gather_pieces_kernel(const GatherPiece* __restrict__ p, int n) {
     for (int i = blockIdx.y; i < n; i += gridDim.y) {
         const uint4* src = (const uint4*) p[i].src;

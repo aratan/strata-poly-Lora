@@ -320,6 +320,29 @@ every expert (PolyStrata's arena mode, for example Q2_0 or IQ3_XXS on a 64 GB PC
 
 Restart PolyStrata (`START-HERE.bat` or `./setup.sh`) after the change. To undo, remove the two entries.
 
+### LoRA adapters (fork addition)
+
+This fork adds optional LoRA support to the `strata-poly` engine (Qwen4 `qwen4exp` models, CUDA and HIP builds):
+
+```bash
+strata-poly --model model.gguf --lora /path/to/adapter.gguf[:scale]
+```
+
+- `--lora PATH[:SCALE]` loads a llama.cpp-format LoRA GGUF (repeatable: several adapters stack). `scale` multiplies
+  `alpha / rank` (default 1.0).
+- Phase 1 applies the dense targets: `ssm_out`, `attn_output` and `ffn_down_shexp` (layers present in the adapter).
+  The routed experts' `ffn_down_exps` tensors are **not applied yet**; the engine reports how many it skipped.
+- The adapter is attached at load time; changing it needs an engine restart. The default path (no `--lora`) is unchanged.
+- To use it in the PolyStrata server, add to the `"args"` list of your model JSON (in the `terminal` folder):
+
+```json
+"args": [ ..., "--lora", "/path/to/adapter.gguf" ]
+```
+
+Tested with `Qwen4-35B-A3B-UD-IQ2_XS` and
+[sergiogmn/Qwen4-35B-A3B-Cyber-GGUF](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF)
+(`Qwen4-35B-A3B-Cyber-LoRA.gguf`): 56 dense matrices on 28 layers applied, 28 `ffn_down_exps` pairs skipped.
+
 ## Something went wrong?
 
 - **My PC froze the first time PolyStrata started.** This is normal while it loads the model. Wait, and don't close the

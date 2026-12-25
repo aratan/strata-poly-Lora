@@ -14,6 +14,7 @@
 #include "dmtp_poly.hpp"
 #include "engine.hpp"
 #include "gdn_mma_control.hpp"
+#include "lora.hpp"
 #include "ple_warmer.hpp"
 #include "qwen4_kernels.hpp"
 #include "qwen4_kv_nvfp4.hpp"
@@ -974,6 +975,7 @@ private:
 
     // Opt-in Looped Qwen4 state (--loop-adapter)
     std::unique_ptr<Qwen4LoopHostWeights> loop_host_;
+    std::unique_ptr<LoraSet> lora_;        ///< --lora adapters (llama.cpp GGUF), null without one
     LoopDev loop_dev_;
     int loop_core_start_ = 0;
     int loop_core_end_ = 0;

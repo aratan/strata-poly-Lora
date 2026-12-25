@@ -5521,6 +5521,14 @@ std::unique_ptr<Engine> Engine::open(const Options& given) {
     // Clover is a qwen35moe model trained to also guess a block of tokens at once (Qwen35)
     const bool qwen35 = name == "qwen35moe" || name == "clover_moe";
     const bool qwen4 = name == "qwen4exp";
+    if (!o.lora_files.empty()) {
+#if defined(STRATA_GPU_METAL) || defined(STRATA_GPU_SYCL)
+        throw std::runtime_error("--lora is supported on CUDA and HIP builds only in v1");
+#endif
+        if (!qwen4)
+            throw std::runtime_error("--lora is supported only for qwen4exp models in v1; this is a '" + name +
+                                     "' model");
+    }
     if (!o.ple_gguf.empty() && !qwen4)
         throw std::runtime_error("--ple-gguf is supported only for qwen4exp; this is a '" + name + "' model");
     if (o.kv_format == KvFmt::kQ8_0 && !qwen35 && !qwen4 && name != "kolibri1" && name != "flint" && name != "lfm2moe" &&
@@ -12929,11 +12937,49 @@ void Engine::dbg(const char* name, int il, const float* dev, int n) {
                  il, name, n, sum, abs, h[0], h[1], h[2]);
 }
 
+void Engine::lora_attach(const void* w, const float* a_host, const float* b_host, int n_in, int n_out, int rank,
+                         float scale) {
+#if defined(STRATA_GPU_METAL) || defined(STRATA_GPU_SYCL)
+    (void) w, (void) a_host, (void) b_host, (void) n_in, (void) n_out, (void) rank, (void) scale;
+    throw std::runtime_error("--lora is supported on CUDA and HIP builds only in v1");
+#else
+    if (!w || !a_host || !b_host || n_in <= 0 || n_out <= 0 || rank <= 0) return;
+    // A weight pointer gets one attachment: load_layer() runs once per layer, but a re-run must not stack it twice.
+    if (lora_targets_.count(w)) return;
+    const size_t a_bytes = (size_t) rank * (size_t) n_in * sizeof(float);
+    const size_t b_bytes = (size_t) n_out * (size_t) rank * sizeof(float);
+    float* da = (float*) dmalloc(a_bytes, "a LoRA A matrix");
+    float* db = (float*) dmalloc(b_bytes, "a LoRA B matrix");
+    ck(cudaMemcpy(da, a_host, a_bytes, cudaMemcpyHostToDevice), "LoRA A upload");
+    ck(cudaMemcpy(db, b_host, b_bytes, cudaMemcpyHostToDevice), "LoRA B upload");
+    LoraTarget t;
+    t.a = da;
+    t.b = db;
+    t.n_in = n_in;
+    t.n_out = n_out;
+    t.rank = rank;
+    t.scale = scale;
+    lora_targets_[w].push_back(t);
+#endif
+}
+
 // y = w x for n tokens.  xq is x already in Q8_1, when the caller has it.  rows_per_x below n_out gives each group
 // of rows its own input (see gemv_f32); only the float types take it.
 void Engine::lin(const Dev& w, const float* x, float* y, int n, const void* xq, int rows_per_x) {
     lin_raw(w, x, y, n, xq, rows_per_x, false);
     if (w.scale != 1.0f) axpy(y, w.scale, y, n * w.n_out, false, st_);
+    // --lora: the matrix's delta, added after the product (the callers keep x in fp32 for a LoRA target).
+    if (!lora_targets_.empty() && rows_per_x == 0) {
+        const auto it = lora_targets_.find(w.p);
+        if (it != lora_targets_.end()) {
+#if !defined(STRATA_GPU_METAL) && !defined(STRATA_GPU_SYCL)
+            for (const LoraTarget& t : it->second)
+                lora_add(x, y, t.a, t.b, n, t.n_in, t.n_out, t.rank, t.scale, st_);
+#else
+            (void) x, (void) y;
+#endif
+        }
+    }
 }
 
 void Engine::lin_half(const Dev& w, const float* x, float* y, int n, const void* x_h, int rows_per_x) {

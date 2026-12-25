@@ -306,6 +306,29 @@ Dos ajustes opcionales (de RubenTorney, #1904 y #1905). Ayudan si usas una tarje
 
 Reinicia PolyStrata (`START-HERE.bat` o `./setup.sh`) después del cambio. Para deshacerlo, quita las dos entradas.
 
+### Adaptadores LoRA (añadido de este fork)
+
+Este fork añade soporte opcional de LoRA al motor `strata-poly` (modelos Qwen4 `qwen4exp`, builds CUDA y HIP):
+
+```bash
+strata-poly --model model.gguf --lora /ruta/al/adaptador.gguf[:escala]
+```
+
+- `--lora RUTA[:ESCALA]` carga un LoRA GGUF en formato llama.cpp (repetible: varios adaptadores se apilan). La `escala`
+  multiplica `alpha / rank` (por defecto 1.0).
+- La fase 1 aplica los destinos densos: `ssm_out`, `attn_output` y `ffn_down_shexp` (las capas que tenga el adaptador).
+  Los tensores `ffn_down_exps` de los expertos enrutados **todavía no se aplican**; el motor avisa de cuántos omite.
+- El adaptador se carga al arrancar; para cambiarlo hay que reiniciar el motor. El camino por defecto (sin `--lora`) no cambia.
+- Para usarlo en el servidor de PolyStrata, añade a la lista `"args"` de tu JSON de modelo (carpeta `terminal`):
+
+```json
+"args": [ ..., "--lora", "/ruta/al/adaptador.gguf" ]
+```
+
+Probado con `Qwen4-35B-A3B-UD-IQ2_XS` y
+[sergiogmn/Qwen4-35B-A3B-Cyber-GGUF](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF)
+(`Qwen4-35B-A3B-Cyber-LoRA.gguf`): 56 matrices densas en 28 capas aplicadas, 28 pares `ffn_down_exps` omitidos.
+
 ## ¿Algo salió mal?
 
 - **Mi PC se congeló la primera vez que arrancó PolyStrata.** Es normal mientras carga el modelo. Espera y no cierres la

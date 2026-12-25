@@ -358,6 +358,11 @@ void gather_half(const void* src_f16, const int32_t* row_ids, void* dst_f16,
 #endif
 /// acc = x * a, or acc += x * a when `add`.
 void axpy(const float* x, float a, float* acc, int n, bool add, void* stream);
+/// LoRA delta on a lin() product (llama.cpp adapter): for each token t, y[t][o] += scale * sum_r B[o][r] *
+/// (sum_i A[r][i] * x[t][i]).  A is rank rows of n_in floats, B is n_out rows of rank floats (the adapter file's
+/// order).  CUDA and HIP only.
+void lora_add(const float* x, float* y, const float* a, const float* b, int n, int n_in, int n_out, int rank,
+              float scale, void* stream);
 /// y = x for two runs of 4-byte words, n0 and n1 of them, in one launch.  Pinned host memory is the card's to read
 /// and write too, and a kernel's copy to or from it has none of the wait that a copy engine's has on Windows,
 /// some 25 microseconds between it and the launches beside it.
