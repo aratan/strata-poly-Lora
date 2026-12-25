@@ -332,9 +332,10 @@ strata-poly --model model.gguf --lora /path/to/adapter.gguf[:scale]
 
 - `--lora PATH[:SCALE]` loads a llama.cpp-format LoRA GGUF (repeatable: several adapters stack). `scale` multiplies
   `alpha / rank` (default 1.0).
-- Applies the dense targets `ssm_out`, `attn_output`, `ffn_down_shexp`, `attn_q`, `attn_k` and `attn_v`, plus the
-  routed experts' `ffn_down_exps` (GPU and CPU-routed experts). Dense deltas also work on the fused Q8_1 paths, and
-  `attn_*` layers can use `lin_pair` / `lin_mixed`. Unsupported targets in the file make the load fail with a message.
+- Applies the dense targets `ssm_out`, `attn_output`, `ffn_down_shexp`, `attn_q`, `attn_k`, `attn_v`,
+  `ffn_gate_shexp`, `ffn_up_shexp`, `attn_qkv_gate` and `ssm_beta_alpha`, plus the routed experts' `ffn_down_exps`
+  (GPU and CPU-routed experts). Dense deltas also work on the fused Q8_1 paths, and `attn_*` layers can use
+  `lin_pair` / `lin_mixed`. Unsupported targets in the file make the load fail with a message.
 - The adapter is attached at load time; changing it needs an engine restart. The default path (no `--lora`) is unchanged.
 - Limits: CUDA/HIP builds only (Metal and SYCL reject `--lora`); LoRA rank ≤ 256. On layers with
   `ffn_down_exps` LoRA, the expert-card (`ecard_`) path is disabled for that layer.
@@ -351,6 +352,27 @@ Also tested with [changgunbao/Qwen4-35B-A3B-STEM-LoRA](https://huggingface.co/ch
 (`qwen4_stem_rft_v4.gguf`): 12 dense matrices on attention `attn_q/k/v/output` layers 11, 15 and 19.
 On an RTX 4060, generation overhead is about 2% with the full Cyber adapter and ~1% with STEM
 (no-Draft 45.7 → 44.8 → 45.2 tok/s; default MTP 46.7 → 45.9 → 48.0 tok/s, median of 3 runs).
+
+Extra adapters downloaded to `~/Documents/PolyStrata-data/loras/` (tested with `Qwen4-35B-A3B-UD-IQ2_XS`, load and generate):
+
+- `agent-pack/qwen4-35b-a3b-{opencode,codex,hermes,omp,pi-all-efforts,pi-xhigh,dsh}-xhigh-f16.gguf`
+  ([verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF](https://huggingface.co/verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF)):
+  RL adapters per agent harness; cut output tokens while keeping or improving SWE-bench Pro / Terminal-Bench.
+- `langlock/gguf/qwen4-langlock-{global,global-rl,es}.gguf`
+  ([RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA)):
+  fixes script leaks, Korean loops and broken `thinking`/`tool_call`; `global-rl` targets agentic tool calling, `es` Spanish.
+- `style/Qwen4-35B-A3B-Concise-Neutral-LoRA.gguf`
+  ([OS-Software/Qwen4-35B-A3B-Style-LoRAs](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Style-LoRAs)):
+  direct, neutral answers with less filler and fewer thinking tokens.
+- `pi-hermes-concise/gguf/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA-v3-f16.gguf`
+  ([dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA](https://huggingface.co/dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA)):
+  Pi + Hermes + concise mix; use scale `0.75` (recommended) or `1.0`; keeps 128K context.
+- `gdn-sapo/gdn_lora_cycle_10.gguf`
+  ([AntonDziuin/Qwen4-35B-A3B-GDN-SAPO-LoRA](https://huggingface.co/AntonDziuin/Qwen4-35B-A3B-GDN-SAPO-LoRA)):
+  RLVR on Gated DeltaNet layers, 2-bit MoE variant.
+
+To try one, add `"--lora", "/home/victor/Documents/PolyStrata-data/loras/<file>.gguf"` (or `:0.75` to scale it) to the
+`"args"` list of `terminal/strata-qwen4-ud-iq2_xs.json` and restart the service. Several `--lora` flags stack.
 
 ### Looped Qwen4 sidecars (fork addition)
 

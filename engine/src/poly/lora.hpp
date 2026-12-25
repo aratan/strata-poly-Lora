@@ -3,7 +3,8 @@
 // An adapter GGUF (general.type = adapter, adapter.type = lora) holds, for each layer and target weight,
 // two F16 (or F32) tensors blk.N.<target>.weight.lora_a [n_in, rank] and .lora_b [rank, n_out].  The product of a
 // lin() call gets the delta scale * B (A x) added, with scale = adapter.lora.alpha / rank * the user's factor.
-// Dense targets: ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v.  Routed experts: ffn_down_exps, whose tensors add a third
+// Dense targets: ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v, attn_qkv_gate, ssm_beta_alpha,
+// ffn_gate_shexp, ffn_up_shexp.  Routed experts: ffn_down_exps, whose tensors add a third
 // dimension (the expert): lora_a [n_in, rank, n_expert] and lora_b [rank, n_out, n_expert], applied inside the MoE.
 #pragma once
 
@@ -37,7 +38,10 @@ struct LoraExpsWeights {
 };
 
 struct LoraSet {
-    enum Slot { kSsmOut = 0, kAttnOut = 1, kFfnDownShexp = 2, kAttnQ = 3, kAttnK = 4, kAttnV = 5, kSlots = 6 };
+    enum Slot {
+        kSsmOut = 0, kAttnOut = 1, kFfnDownShexp = 2, kAttnQ = 3, kAttnK = 4, kAttnV = 5,
+        kFfnGateSh = 6, kFfnUpSh = 7, kAttnQkvGate = 8, kSsmBetaAlpha = 9, kSlots = 10
+    };
     /// layers[il][slot]: the deltas that apply to that layer's target (several adapters stack).
     std::vector<std::array<std::vector<LoraSlotWeights>, kSlots>> layers;
     /// layers_exps[il]: routed-expert deltas for that layer (several adapters stack).
@@ -125,6 +129,10 @@ struct LoraSet {
         if (target == "attn_q") return kAttnQ;
         if (target == "attn_k") return kAttnK;
         if (target == "attn_v") return kAttnV;
+        if (target == "ffn_gate_shexp") return kFfnGateSh;
+        if (target == "ffn_up_shexp") return kFfnUpSh;
+        if (target == "attn_qkv_gate") return kAttnQkvGate;
+        if (target == "ssm_beta_alpha") return kSsmBetaAlpha;
         if (target == "ffn_down_exps") {
             is_exps = true;
             return -1;
@@ -187,7 +195,8 @@ struct LoraSet {
                 const int slot = slot_of(target, is_exps);
                 if (!is_exps && slot < 0)
                     throw std::runtime_error(path + ": unsupported LoRA target '" + target + "' in '" + t.name +
-                                             "' (supported: ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v, ffn_down_exps)");
+                                             "' (supported: ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v, "
+                                             "ffn_gate_shexp, ffn_up_shexp, attn_qkv_gate, ssm_beta_alpha, ffn_down_exps)");
                 if (il < 0 || il >= n_layer) continue;   // past the trunk (e.g. a draft block): not attached
 
                 const uint32_t etype = t.type;

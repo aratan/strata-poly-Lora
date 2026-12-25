@@ -730,7 +730,8 @@ void Qwen4::load_geometry() {
         lora_ = std::make_unique<LoraSet>(LoraSet::load(opt_.lora_files, (int) n_layer_));
         if (lora_->tensors == 0 && lora_->exps_tensors == 0)
             throw std::runtime_error(
-                "--lora: no LoRA target (ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v, ffn_down_exps) in the adapter");
+                "--lora: no LoRA target (ssm_out, attn_output, ffn_down_shexp, attn_q, attn_k, attn_v, "
+                "ffn_gate_shexp, ffn_up_shexp, attn_qkv_gate, ssm_beta_alpha, ffn_down_exps) in the adapter");
         int layers_with = 0;
         for (const auto& ls : lora_->layers) {
             int n = 0;
@@ -960,6 +961,8 @@ void Qwen4::load_layer(int il) {
                     throw std::runtime_error("LoRA target attn_output at layer " + std::to_string(il) +
                                              ", but that layer is a Gated Delta Net layer");
                 attach(LoraSet::kSsmOut, B.wo, "ssm_out");
+                if (B.wqkv_gate.p) attach(LoraSet::kAttnQkvGate, B.wqkv_gate, "attn_qkv_gate");
+                if (B.beta_alpha.p) attach(LoraSet::kSsmBetaAlpha, B.beta_alpha, "ssm_beta_alpha");
             } else {
                 if (!ls[LoraSet::kSsmOut].empty())
                     throw std::runtime_error("LoRA target ssm_out at layer " + std::to_string(il) +
@@ -976,7 +979,15 @@ void Qwen4::load_layer(int il) {
                       !ls[LoraSet::kAttnV].empty()))
             throw std::runtime_error("LoRA target attn_q/attn_k/attn_v at layer " + std::to_string(il) +
                                      ", but that layer is a Gated Delta Net layer");
+        if (B.gdn && B.wo.p && !ls[LoraSet::kAttnQkvGate].empty() && !B.wqkv_gate.p)
+            throw std::runtime_error("LoRA target attn_qkv_gate at layer " + std::to_string(il) +
+                                     ", but that layer uses separate attn_qkv/attn_gate weights");
+        if (B.gdn && B.wo.p && !ls[LoraSet::kSsmBetaAlpha].empty() && !B.beta_alpha.p)
+            throw std::runtime_error("LoRA target ssm_beta_alpha at layer " + std::to_string(il) +
+                                     ", but that layer uses separate ssm_alpha/ssm_beta weights");
         if (L.sh_down.p) attach(LoraSet::kFfnDownShexp, L.sh_down, "ffn_down_shexp");
+        if (L.sh_gate.p) attach(LoraSet::kFfnGateSh, L.sh_gate, "ffn_gate_shexp");
+        if (L.sh_up.p) attach(LoraSet::kFfnUpSh, L.sh_up, "ffn_up_shexp");
     }
     // --lora: routed-expert deltas (ffn_down_exps).  load_layer() may run again for the same layer: attach once.
     if (lora_ && (size_t) il < lora_->layers_exps.size() && !lora_has_exps(il)) {

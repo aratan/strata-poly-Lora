@@ -318,10 +318,10 @@ strata-poly --model model.gguf --lora /ruta/al/adaptador.gguf[:escala]
 
 - `--lora RUTA[:ESCALA]` carga un LoRA GGUF en formato llama.cpp (repetible: varios adaptadores se apilan). La `escala`
   multiplica `alpha / rank` (por defecto 1.0).
-- Aplica los destinos densos `ssm_out`, `attn_output`, `ffn_down_shexp`, `attn_q`, `attn_k` y `attn_v`, y los
-  expertos enrutados `ffn_down_exps` (expertos en GPU y enrutados a CPU). El delta denso funciona también en las rutas
-  fusionadas Q8_1, y las capas `attn_*` pueden usar `lin_pair` / `lin_mixed`. Un destino no soportado hace fallar la carga
-  con un mensaje.
+- Aplica los destinos densos `ssm_out`, `attn_output`, `ffn_down_shexp`, `attn_q`, `attn_k`, `attn_v`,
+  `ffn_gate_shexp`, `ffn_up_shexp`, `attn_qkv_gate` y `ssm_beta_alpha`, y los expertos enrutados `ffn_down_exps`
+  (expertos en GPU y enrutados a CPU). El delta denso funciona también en las rutas fusionadas Q8_1, y las capas
+  `attn_*` pueden usar `lin_pair` / `lin_mixed`. Un destino no soportado hace fallar la carga con un mensaje.
 - El adaptador se carga al arrancar; para cambiarlo hay que reiniciar el motor. El camino por defecto (sin `--lora`) no cambia.
 - Límites: solo builds CUDA/HIP (Metal y SYCL rechazan `--lora`); rank de LoRA ≤ 256. En
   capas con LoRA `ffn_down_exps` se desactiva la tarjeta de expertos (`ecard_`) de esa capa.
@@ -338,6 +338,28 @@ También probado con [changgunbao/Qwen4-35B-A3B-STEM-LoRA](https://huggingface.c
 (`qwen4_stem_rft_v4.gguf`): 12 matrices densas en atención `attn_q/k/v/output`, capas 11, 15 y 19.
 En una RTX 4060 el coste de generación es ~2% con el Cyber completo y ~1% con STEM
 (sin Draft 45,7 → 44,8 → 45,2 tok/s; MTP por defecto 46,7 → 45,9 → 48,0 tok/s, mediana de 3 ejecuciones).
+
+Adaptadores extra descargados en `~/Documents/PolyStrata-data/loras/` (probados con `Qwen4-35B-A3B-UD-IQ2_XS`, cargan y generan):
+
+- `agent-pack/qwen4-35b-a3b-{opencode,codex,hermes,omp,pi-all-efforts,pi-xhigh,dsh}-xhigh-f16.gguf`
+  ([verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF](https://huggingface.co/verycoololiver/Qwen4-35B-A3B-Agent-LoRA-GGUF)):
+  adaptadores RL por arnés de agente; recortan tokens de salida y mantienen o mejoran SWE-bench Pro / Terminal-Bench.
+- `langlock/gguf/qwen4-langlock-{global,global-rl,es}.gguf`
+  ([RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA)):
+  evita fugas de otros idiomas/escrituras, bucles en coreano y `thinking`/`tool_call` rotos; `global-rl` está orientado
+  a agentes y llamadas a herramientas, `es` a español.
+- `style/Qwen4-35B-A3B-Concise-Neutral-LoRA.gguf`
+  ([OS-Software/Qwen4-35B-A3B-Style-LoRAs](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Style-LoRAs)):
+  respuestas directas y neutrales, menos relleno y menos tokens de pensamiento.
+- `pi-hermes-concise/gguf/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA-v3-f16.gguf`
+  ([dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA](https://huggingface.co/dymoo/Qwen4-35B-A3B-Pi-Hermes-Concise-LoRA)):
+  combinación Pi + Hermes + concisa; usar escala `0.75` (recomendada) o `1.0`; mantiene el contexto de 128K.
+- `gdn-sapo/gdn_lora_cycle_10.gguf`
+  ([AntonDziuin/Qwen4-35B-A3B-GDN-SAPO-LoRA](https://huggingface.co/AntonDziuin/Qwen4-35B-A3B-GDN-SAPO-LoRA)):
+  RLVR sobre capas Gated DeltaNet, variante para modelos MoE de 2 bits.
+
+Para probar uno, añade `"--lora", "/home/victor/Documents/PolyStrata-data/loras/<archivo>.gguf"` (y `:0.75` para escalarlo)
+a la lista `"args"` de `terminal/strata-qwen4-ud-iq2_xs.json` y reinicia el servicio. Se pueden apilar con `--lora` repetido.
 
 ### Sidecars Looped Qwen4 (añadido de este fork)
 
