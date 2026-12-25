@@ -201,6 +201,8 @@ you how to connect your apps. AI tools can also install, start and stop PolyStra
 [Download PolyStrata](https://github.com/simplexai-labs/PolyStrata/archive/refs/heads/main.zip) and unzip it (or `git clone` it).
 **Windows:** double-click **`START-HERE.bat`**. **Linux:** run **`./setup.sh`** in the PolyStrata folder.
 
+**This fork (LoRA/Looped):** if you come from a release of [aratan/strata-poly-Lora](https://github.com/aratan/strata-poly-Lora/releases), run **`./install.sh`** once (it builds the engine with LoRA and Looped support and installs the model) and then **`./run.sh`** to start it.
+
 **Mac (Apple Silicon, M1 to M5, macOS 15 or newer):** install Apple's Command Line Tools once
 (`xcode-select --install` in Terminal; Xcode itself is not needed). Then open Terminal in the PolyStrata folder and run
 **`./setup.sh`**. It builds the Mac engine on your Mac (about 7 minutes), asks the same questions, downloads the model
