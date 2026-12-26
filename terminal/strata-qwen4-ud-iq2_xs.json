@@ -56,5 +56,7 @@
     "/home/victor/Documents/PolyStrata/terminal/data/draft_vocab_latin.bin",
     "--vram-pool",
     "--vram-physical"
-  ]
+  ],
+  "reasoning_effort": "none",
+  "anthropic_thinking": "on_request"
 }
