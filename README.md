@@ -158,6 +158,54 @@ The engine also needs 350 to 400 MiB less VRAM for reading prompts: the expert c
 experts in VRAM instead of 2,444), or `--vram-reserve-mib` leaves it to other programs.
 How it works and how it was measured: [docs/BACKENDS.md](docs/BACKENDS.md#less-of-the-pcs-ram-and-vram).
 
+## A tuned setup for one 8 GB laptop, at a 118K context
+
+If your PC is close to this one, start from here instead of tuning again.
+
+Hardware: RTX 4060 Laptop (8 GB), 24 CPUs, 30 GB of RAM, Linux. Model: the Swift fine-tune of
+Qwen4-35B-A3B, IQ3_XXS, from UkisAI, with the Cyber and LangLock global-rl LoRAs. Config file:
+`terminal/strata-qwen4-swift-qwen4-35b-a3b-uncensored-heretic-gsq-rco-iq3_xxs.json`.
+
+```json
+"--max-context", "131072",
+"--kv", "q8_0", "--kv-block-cache", "--kv-block-stage-above", "0",
+"--cache-bias", "0.5", "--cache-bias-from-rank", "2",
+"--prompt-batch", "2048",
+"--prefill-skip-weight", "0.2"
+```
+
+Measured with a prompt of 118,000 to 119,000 tokens, temperature 0, two runs per setting, the engine
+restarted each time:
+
+| Setting | Reads the prompt at | Time to read 118K | Writes the answer at |
+| --- | ---: | ---: | ---: |
+| plain (`--kv q8_0 --kv-block-cache`, bias 0.5) | 1,450 to 1,470 tok/s | 83 to 84 s | 47 to 58 tok/s |
+| + `--prompt-batch 2048` | 1,558 to 1,564 tok/s | 78 to 79 s | 45 to 65 tok/s |
+| + `--prefill-skip-weight 0.2` | 1,686 to 1,728 tok/s | **70 to 74 s** | 40 to 65 tok/s |
+
+With a short prompt and nothing else running, the same setup wrote at 48 to 84 tok/s.
+
+What helped and what did not, on this card:
+
+- **`--prompt-batch 2048`:** +7 % reading speed at 118K. It did nothing at 52K, so it pays only when the
+  prompt is much longer than the batch.
+- **`--prefill-skip-weight 0.2`:** +8 % more on top. It leaves out cold experts while the prompt is read.
+  A fact placed at 20 % of a 118K prompt was still recalled 2 of 2 times, and tool calls stayed correct.
+  `0.5` gave nothing more.
+- **`--cache-bias`:** 0.5 and 0.7 tie at this context (+/- 6 tok/s, inside the noise). It matters for short
+  chats, not here. `--cache-bias-from-rank 1` was no better.
+- **`--basinkv`:** halves the reading speed (707 tok/s) on this card. Not worth it.
+- **`--kv q4_0`:** no faster, and it touches the quality of long context.
+- **`--mtp-window 6` or `7`, `--expert-swaps 128`, `--threads 20`, `--stage-mib 512`, `--vram-pool`:** no
+  gain.
+- **`--kv-block-cache 8192`:** the engine does not start; there is no VRAM left for more KV blocks.
+
+Why it stays at 45 to 65 tok/s: a 118K attention cache does not fit in 8 GB (it needs about 12 GB), so it is
+read from RAM, and the answer waits on those reads. The expert cache already hits 96 %, so tuning the
+experts cannot help more. The card sits at 7,366 of 8,188 MiB.
+
+Every run and every setting is in [bench/RESULTS-longcontext.md](bench/RESULTS-longcontext.md).
+
 ## What you need
 
 | Model | Graphics card | RAM (the installer's size) | Disk | System |

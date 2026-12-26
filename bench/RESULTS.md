@@ -64,3 +64,9 @@ Recomendaciones:
 Notas: el test `es_tool` pide explícitamente terminar en inglés y varía entre ejecuciones;
 `LangLock` mejora la retención en varias pruebas pero no siempre. No se observaron bucles
 en `loop_probe` con ninguna configuración. Todas las configuraciones cargaron sin error.
+
+## Contexto largo (~118k tokens)
+
+Ver `bench/RESULTS-longcontext.md`: barrido de sesgo de caché, KV, BasinKV, `--prompt-batch`
+y `--prefill-skip-weight`. Mejor combinación medida: `--prompt-batch 2048` +
+`--prefill-skip-weight 0.2` (prefill 1460 → ~1700 tok/s).
